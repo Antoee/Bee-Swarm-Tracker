@@ -3,6 +3,7 @@
 import { cn } from "@/lib/utils";
 import type { Quest, QuestTask } from "@/lib/types";
 import { CheckCircle2, Circle, Sparkles } from "lucide-react";
+import { getQuestGiverAsset } from "@/lib/asset-paths";
 
 interface QuestCardProps {
   quest: Quest;
@@ -48,9 +49,9 @@ export function QuestCard({ quest }: QuestCardProps) {
         <div className="flex items-start gap-3 mb-4">
           {/* Quest Giver Image */}
           <div className="shrink-0 h-12 w-12 rounded-lg bg-muted border border-border flex items-center justify-center overflow-hidden">
-            {quest.giverImage ? (
+            {(quest.giverImage || getQuestGiverAsset(quest.giver)) ? (
               <img
-                src={quest.giverImage}
+                src={quest.giverImage || getQuestGiverAsset(quest.giver)!}
                 alt={quest.giver}
                 className="h-full w-full object-cover"
               />

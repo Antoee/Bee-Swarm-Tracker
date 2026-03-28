@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { NoAccountsState, LoadingState } from "@/components/empty-state";
 import { useAccounts, useDeleteAccount } from "@/lib/firebase-hooks";
 import { formatNumber, formatTime, cn } from "@/lib/utils";
-import { Clock, X, TrendingUp, Flower2, Droplets, Package, Diamond, Star, Moon, Trash2 } from "lucide-react";
+import { Clock, X, TrendingUp, Flower2, Droplets, Package, Diamond, Star, Moon, Trash2, Award, Users2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import type { Account, NectarTimer, Amulet, InventoryItem } from "@/lib/types";
 import { NECTAR_COLORS, AMULET_COLORS } from "@/lib/test-data";
+import { getAmuletAsset, getBadgeAsset, getBadgeTierName } from "@/lib/asset-paths";
 import { useApp } from "@/components/app-shell";
 import { PageWrapper, PageHeader, containerVariants, itemVariants } from "@/components/page-wrapper";
 
@@ -245,7 +246,48 @@ function AccountDetailModal({ account, onClose }: AccountDetailModalProps) {
                 value={formatTime(account.uptime || 0)}
                 color="text-cyan-400"
               />
+              {account.hiveSlots > 0 && (
+                <StatBox
+                  label="Hive Slots"
+                  value={account.hiveSlots.toString()}
+                  color="text-yellow-400"
+                />
+              )}
+              {account.beeCount !== undefined && account.beeCount > 0 && (
+                <StatBox
+                  label="Bees"
+                  value={account.beeCount.toString()}
+                  color="text-orange-400"
+                />
+              )}
+              {account.questCount > 0 && (
+                <StatBox
+                  label="Active Quests"
+                  value={account.questCount.toString()}
+                  color="text-violet-400"
+                />
+              )}
             </div>
+
+            {/* Badges Section */}
+            {account.badges && Object.keys(account.badges).length > 0 && (
+              <div className="animate-in fade-in slide-in-from-bottom duration-500 delay-50">
+                <div className="flex items-center gap-2 mb-2 md:mb-3">
+                  <Award className="h-4 w-4 md:h-5 md:w-5 text-primary" />
+                  <h3 className="text-base md:text-lg font-bold text-foreground">Badges</h3>
+                  <span className="text-xs text-muted-foreground ml-auto">
+                    {Object.keys(account.badges).length} earned
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+                  {Object.entries(account.badges)
+                    .sort(([, a], [, b]) => b - a)
+                    .map(([name, level]) => (
+                      <BadgeCard key={name} name={name} level={level} />
+                    ))}
+                </div>
+              </div>
+            )}
 
             {/* Amulets Section - Circular icons like reference image */}
             <div className="animate-in fade-in slide-in-from-bottom duration-500 delay-100">
@@ -414,8 +456,9 @@ function AmuletIcon({
   onClick: () => void;
 }) {
   const color = AMULET_COLORS[amulet.type] || "#ffd700";
-  
-  // Get icon based on type
+  const amuletImage = getAmuletAsset(amulet.type);
+
+  // Fallback icon based on type
   const getIcon = () => {
     switch (amulet.type) {
       case "star":
@@ -432,19 +475,57 @@ function AmuletIcon({
     <button
       onClick={onClick}
       className={cn(
-        "h-10 w-10 md:h-12 md:w-12 rounded-full flex items-center justify-center transition-all duration-200 active:scale-95 md:hover:scale-110",
+        "h-10 w-10 md:h-12 md:w-12 rounded-full flex items-center justify-center transition-all duration-200 active:scale-95 md:hover:scale-110 overflow-hidden",
         isSelected
           ? "ring-2 ring-primary ring-offset-2 ring-offset-background scale-105 md:scale-110"
           : "md:hover:ring-2 md:hover:ring-primary/50 md:hover:ring-offset-2 md:hover:ring-offset-background"
       )}
-      style={{ 
+      style={{
         backgroundColor: `${color}20`,
         border: `2px solid ${color}60`
       }}
       title={amulet.name}
     >
-      {getIcon()}
+      {amuletImage ? (
+        <img src={amuletImage} alt={amulet.name} className="h-7 w-7 md:h-8 md:w-8 object-contain drop-shadow-sm" />
+      ) : (
+        getIcon()
+      )}
     </button>
+  );
+}
+
+function BadgeCard({ name, level }: { name: string; level: number }) {
+  const LEVEL_COLORS = ["#b45309", "#9ca3af", "#f59e0b", "#22d3ee", "#a855f7"] as const;
+  const safeLevel = Math.max(1, Math.min(5, level));
+  const color = LEVEL_COLORS[safeLevel - 1];
+  const tierName = getBadgeTierName(level);
+  const badgeImage = getBadgeAsset(name, level);
+
+  return (
+    <div
+      className="p-2.5 rounded-lg border hover:scale-[1.02] transition-all duration-200"
+      style={{ borderColor: `${color}40`, background: `${color}08` }}
+    >
+      <div className="flex items-center gap-2">
+        <div
+          className="h-9 w-9 rounded-md flex items-center justify-center shrink-0 overflow-hidden"
+          style={{ backgroundColor: `${color}15` }}
+        >
+          {badgeImage ? (
+            <img src={badgeImage} alt={`${name} ${tierName}`} className="h-8 w-8 object-contain" />
+          ) : (
+            <Award className="h-4 w-4" style={{ color }} />
+          )}
+        </div>
+        <div className="min-w-0">
+          <p className="text-xs font-medium text-foreground truncate leading-tight">{name}</p>
+          <p className="text-[10px]" style={{ color }}>
+            {tierName}
+          </p>
+        </div>
+      </div>
+    </div>
   );
 }
 

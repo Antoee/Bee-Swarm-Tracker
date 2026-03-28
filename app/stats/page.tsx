@@ -17,6 +17,8 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
+  BarChart,
+  Bar,
 } from "recharts";
 import {
   BarChart3,
@@ -28,6 +30,9 @@ import {
   Flower2,
   TrendingUp,
   Activity,
+  Database,
+  Skull,
+  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -37,6 +42,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { getBuffIconAsset, getPlanterAsset } from "@/lib/asset-paths";
 
 type UploadSample = {
   time: string;
@@ -525,6 +531,8 @@ function StatsView() {
           <StatsCard rows={statRows} />
         </div>
       </div>
+
+      <HistoricalStatsSection payload={payload} />
     </motion.div>
   );
 }
@@ -564,8 +572,15 @@ function BuffUptimeCard({ buffTracks }: { buffTracks: BuffTrack[] }) {
       <div className="flex items-center gap-2 mb-4"><Zap className="h-5 w-5 text-primary" /><h2 className="font-bold text-foreground">BUFF UPTIME</h2></div>
       <div className="space-y-3">
         {buffTracks.map((buff, index) => (
-          <motion.div key={buff.name} className="flex items-center gap-4" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3, delay: index * 0.03 }}>
-            <span className="text-sm text-muted-foreground w-32">{buff.name}</span>
+          <motion.div key={buff.name} className="flex items-center gap-3" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3, delay: index * 0.03 }}>
+            <div className="flex items-center gap-2 w-36 shrink-0">
+              {getBuffIconAsset(buff.name) ? (
+                <img src={getBuffIconAsset(buff.name)!} alt={buff.name} className="h-5 w-5 object-contain shrink-0" />
+              ) : (
+                <div className="h-5 w-5 rounded shrink-0" style={{ backgroundColor: `${buff.color}30` }} />
+              )}
+              <span className="text-sm text-muted-foreground truncate">{buff.name}</span>
+            </div>
             <div className="flex-1 h-5 rounded bg-muted overflow-hidden">
               <motion.div className="h-full rounded" style={{ backgroundColor: buff.color }} initial={{ width: 0 }} animate={{ width: `${buff.mode === "toggle" ? (buff.value ? 100 : 0) : ((buff.value / buff.max) * 100)}%` }} transition={{ duration: 0.4 }} />
             </div>
@@ -705,7 +720,14 @@ function BuffsPanel({ stackPanelData, nectarProgress }: { stackPanelData: StackB
       <div className="grid grid-cols-5 gap-2 mb-4">
         {stackPanelData.map((entry) => (
           <div key={entry.name} className="rounded-xl border border-border bg-muted/40 p-2 text-center">
-            <div className="h-10 w-10 rounded-full mx-auto mb-2 border-2 flex items-center justify-center text-xs font-bold" style={{ borderColor: entry.color, color: entry.color }}>{entry.value}</div>
+            <div className="h-10 w-10 rounded-full mx-auto mb-2 border-2 flex items-center justify-center overflow-hidden" style={{ borderColor: entry.color, color: entry.color }}>
+              {getBuffIconAsset(entry.name) ? (
+                <img src={getBuffIconAsset(entry.name)!} alt={entry.name} className="h-7 w-7 object-contain" />
+              ) : (
+                <span className="text-xs font-bold">{entry.value}</span>
+              )}
+            </div>
+            <div className="text-[10px] font-bold mb-0.5" style={{ color: entry.color }}>{entry.value}</div>
             <div className="text-[10px] text-muted-foreground leading-tight">{entry.name}</div>
           </div>
         ))}
@@ -733,13 +755,20 @@ function PlantersCard({ planters }: { planters: Array<{ id: string; field?: stri
     <motion.div className="p-4 rounded-xl bg-card border border-border" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5 }}>
       <div className="flex items-center justify-center gap-2 mb-4"><Flower2 className="h-4 w-4 text-primary" /><h3 className="font-bold text-foreground">PLANTERS</h3></div>
       <div className="grid grid-cols-3 gap-2">
-        {planters.slice(0, 3).map((planter, index) => (
-          <motion.div key={planter.id} className="flex flex-col items-center p-2 rounded-lg bg-muted/50" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: index * 0.05 }}>
-            <Flower2 className="h-6 w-6 text-primary mb-1" />
-            <span className="text-[10px] font-medium text-foreground truncate w-full text-center">{planter.field || planter.name}</span>
-            <span className="text-[10px] text-muted-foreground">{formatTime(planter.timeRemaining)}</span>
-          </motion.div>
-        ))}
+        {planters.slice(0, 3).map((planter, index) => {
+          const planterImg = getPlanterAsset(planter.name);
+          return (
+            <motion.div key={planter.id} className="flex flex-col items-center p-2 rounded-lg bg-muted/50" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: index * 0.05 }}>
+              {planterImg ? (
+                <img src={planterImg} alt={planter.name} className="h-8 w-8 object-contain mb-1" />
+              ) : (
+                <Flower2 className="h-6 w-6 text-primary mb-1" />
+              )}
+              <span className="text-[10px] font-medium text-foreground truncate w-full text-center">{planter.field || planter.name}</span>
+              <span className="text-[10px] text-muted-foreground">{formatTime(planter.timeRemaining)}</span>
+            </motion.div>
+          );
+        })}
       </div>
     </motion.div>
   );
@@ -758,6 +787,208 @@ function StatsCard({ rows }: { rows: Array<{ name: string; value: number }> }) {
         ))}
       </div>
     </motion.div>
+  );
+}
+
+// ─── Historical Stats ──────────────────────────────────────────────────────
+
+type IntervalType = "Hour" | "Day" | "Week" | "Month";
+
+function getIntervalTotals(payload: any, interval: IntervalType) {
+  return (
+    payload?.stats?.intervalBackups?.value?.[interval]?.Stats?.Totals ||
+    (interval === "Day" ? payload?.clientCache?.Totals : null) ||
+    {}
+  );
+}
+
+function HistoricalStatsSection({ payload }: { payload: any }) {
+  const [activeInterval, setActiveInterval] = useState<IntervalType>("Day");
+
+  const intervals: IntervalType[] = ["Hour", "Day", "Week", "Month"];
+
+  return (
+    <motion.div
+      className="space-y-4"
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, delay: 0.2 }}
+    >
+      <div className="flex items-center gap-3">
+        <Database className="h-5 w-5 text-primary" />
+        <h2 className="text-lg font-bold text-foreground">Historical Stats</h2>
+        <div className="flex gap-1 ml-auto">
+          {intervals.map((interval) => (
+            <button
+              key={interval}
+              onClick={() => setActiveInterval(interval)}
+              className={cn(
+                "px-3 py-1 text-xs font-medium rounded-md transition-all",
+                activeInterval === interval
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted text-muted-foreground hover:bg-muted/80"
+              )}
+            >
+              {interval}
+            </button>
+          ))}
+        </div>
+      </div>
+      <HistoricalStatsPanel interval={activeInterval} payload={payload} />
+    </motion.div>
+  );
+}
+
+function HistoricalStatsPanel({ interval, payload }: { interval: IntervalType; payload: any }) {
+  const totals = getIntervalTotals(payload, interval);
+  const farmedHoney = Number(totals?.FarmedHoney || 0);
+  const pollen = totals?.Pollen || {};
+  const pollenTotal = Number(pollen?.All || 0);
+  const blooms = Number(totals?.Blooms?.Defeated?.Any || totals?.Blooms || 0);
+  const kills = totals?.Kills || {};
+  const totalKills = Object.values(kills).reduce((sum: number, v) => sum + Number(v || 0), 0);
+  const goo = Number(totals?.Goo?.All || totals?.Goo || 0);
+
+  const zonePollenEntries = Object.entries(pollen?.Zones || {})
+    .map(([name, value]) => ({
+      name: name.replace(" Field", "").replace(" Forest", "").replace(" Patch", "").replace(" Zone", ""),
+      pollen: Number(value),
+    }))
+    .filter((e) => e.pollen > 0)
+    .sort((a, b) => b.pollen - a.pollen)
+    .slice(0, 12);
+
+  const killEntries = Object.entries(kills)
+    .map(([name, value]) => ({ name, kills: Number(value || 0) }))
+    .filter((e) => e.kills > 0)
+    .sort((a, b) => b.kills - a.kills)
+    .slice(0, 8);
+
+  const blueP = Number(pollen?.Blue || 0);
+  const whiteP = Number(pollen?.White || 0);
+  const redP = Number(pollen?.Red || 0);
+  const pollenColorTotal = blueP + whiteP + redP;
+
+  const hasData = farmedHoney > 0 || pollenTotal > 0 || totalKills > 0;
+
+  if (!hasData) {
+    return (
+      <div className="p-8 rounded-xl bg-card border border-border text-center">
+        <Database className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
+        <p className="text-muted-foreground text-sm">No {interval.toLowerCase()} data available</p>
+        <p className="text-muted-foreground/60 text-xs mt-1">Data is captured by the tracker script each interval</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {/* Summary Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+        <HistStatCard label="Honey Farmed" value={formatNumber(farmedHoney)} color="#f59e0b" />
+        <HistStatCard label="Total Pollen" value={formatNumber(pollenTotal)} color="#3b82f6" />
+        <HistStatCard label="Blooms" value={blooms.toLocaleString()} color="#a855f7" />
+        <HistStatCard label="Total Kills" value={totalKills.toLocaleString()} color="#ef4444" />
+        <HistStatCard label="Total Goo" value={formatNumber(goo)} color="#22c55e" />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {/* Pollen by Zone Chart */}
+        {zonePollenEntries.length > 0 && (
+          <div className="p-4 rounded-xl bg-card border border-border">
+            <div className="flex items-center gap-2 mb-4">
+              <Sparkles className="h-4 w-4 text-primary" />
+              <h3 className="font-bold text-foreground text-sm">POLLEN BY ZONE</h3>
+            </div>
+            <div className="h-64">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={zonePollenEntries} layout="vertical" margin={{ left: 8, right: 16 }}>
+                  <XAxis type="number" stroke="#666" fontSize={9} tickFormatter={(v) => formatNumber(v)} />
+                  <YAxis type="category" dataKey="name" stroke="#666" fontSize={9} width={80} />
+                  <Tooltip
+                    contentStyle={{ backgroundColor: "#1a1a1a", border: "1px solid #333", fontSize: 11 }}
+                    formatter={(v: number) => [formatNumber(v), "Pollen"]}
+                  />
+                  <Bar dataKey="pollen" fill="#3b82f6" radius={[0, 4, 4, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        )}
+
+        <div className="space-y-4">
+          {/* Kill Breakdown */}
+          {killEntries.length > 0 && (
+            <div className="p-4 rounded-xl bg-card border border-border">
+              <div className="flex items-center gap-2 mb-3">
+                <Skull className="h-4 w-4 text-primary" />
+                <h3 className="font-bold text-foreground text-sm">KILL BREAKDOWN</h3>
+              </div>
+              <div className="space-y-2">
+                {killEntries.map((entry) => (
+                  <div key={entry.name} className="flex items-center gap-3">
+                    <span className="text-xs text-muted-foreground w-28 truncate shrink-0">{entry.name}</span>
+                    <div className="flex-1 h-4 rounded bg-muted overflow-hidden">
+                      <div
+                        className="h-full rounded bg-red-500/70"
+                        style={{ width: `${totalKills > 0 ? (entry.kills / totalKills) * 100 : 0}%` }}
+                      />
+                    </div>
+                    <span className="text-xs font-medium text-foreground w-12 text-right shrink-0">
+                      {entry.kills.toLocaleString()}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Pollen Color Breakdown */}
+          {pollenColorTotal > 0 && (
+            <div className="p-4 rounded-xl bg-card border border-border">
+              <div className="flex items-center gap-2 mb-3">
+                <Flower2 className="h-4 w-4 text-primary" />
+                <h3 className="font-bold text-foreground text-sm">POLLEN COLORS</h3>
+              </div>
+              <div className="space-y-2">
+                {[
+                  { label: "Blue", value: blueP, color: "#3b82f6" },
+                  { label: "White", value: whiteP, color: "#d1d5db" },
+                  { label: "Red", value: redP, color: "#ef4444" },
+                ].map((entry) => (
+                  <div key={entry.label} className="flex items-center gap-3">
+                    <span className="text-xs text-muted-foreground w-10 shrink-0">{entry.label}</span>
+                    <div className="flex-1 h-4 rounded bg-muted overflow-hidden">
+                      <div
+                        className="h-full rounded"
+                        style={{
+                          width: `${pollenColorTotal > 0 ? (entry.value / pollenColorTotal) * 100 : 0}%`,
+                          backgroundColor: entry.color,
+                        }}
+                      />
+                    </div>
+                    <span className="text-xs font-medium text-foreground w-16 text-right shrink-0">
+                      {formatNumber(entry.value)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function HistStatCard({ label, value, color }: { label: string; value: string; color: string }) {
+  return (
+    <div className="p-3 rounded-xl bg-card border border-border">
+      <p className="text-[10px] text-muted-foreground mb-1">{label}</p>
+      <p className="text-lg font-bold truncate" style={{ color }}>
+        {value}
+      </p>
+    </div>
   );
 }
 

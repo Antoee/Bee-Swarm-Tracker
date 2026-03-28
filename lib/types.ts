@@ -27,6 +27,10 @@ export interface Account {
   hasReindeerAntlers?: boolean;
   hasMoonAmulet?: boolean;
   ticketsBought?: number; // For ticket calculator
+  badges?: Record<string, number>; // Badge name -> level (1-5)
+  kills?: Record<string, number>; // Enemy name -> kill count
+  totalBlooms?: number;
+  beeCount?: number;
 }
 
 export interface EquipmentItem {

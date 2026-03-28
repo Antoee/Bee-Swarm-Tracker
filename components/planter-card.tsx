@@ -3,18 +3,25 @@
 import { cn, formatTime, getNectarColor } from "@/lib/utils";
 import type { Planter, NectarTimer } from "@/lib/types";
 import { MapPin, Clock, Droplet } from "lucide-react";
+import { getPlanterAsset, getNectarIconAsset } from "@/lib/asset-paths";
 
 interface PlanterCardProps {
   planter: Planter;
 }
 
 export function PlanterCard({ planter }: PlanterCardProps) {
+  const planterImage = getPlanterAsset(planter.name);
+
   return (
     <div className="group rounded-xl bg-card border border-border p-4 transition-all duration-300 hover:border-primary/30 card-hover">
       <div className="flex items-start gap-3">
         {/* Planter Icon */}
-        <div className="h-14 w-14 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
-          <Droplet className="h-7 w-7 text-emerald-500" />
+        <div className="h-14 w-14 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0 overflow-hidden">
+          {planterImage ? (
+            <img src={planterImage} alt={planter.name} className="h-11 w-11 object-contain drop-shadow-md" />
+          ) : (
+            <Droplet className="h-7 w-7 text-emerald-500" />
+          )}
         </div>
 
         <div className="flex-1 min-w-0">
@@ -117,9 +124,13 @@ export function NectarTimerCard({ timer }: NectarTimerCardProps) {
           />
         </svg>
         <div className="absolute inset-0 flex items-center justify-center">
-          <span className={cn("text-lg font-bold", color.text)}>
-            {percentage}%
-          </span>
+          {getNectarIconAsset(timer.type) ? (
+            <img src={getNectarIconAsset(timer.type)!} alt={timer.type} className="h-8 w-8 object-contain" />
+          ) : (
+            <span className={cn("text-lg font-bold", color.text)}>
+              {percentage}%
+            </span>
+          )}
         </div>
       </div>
 
