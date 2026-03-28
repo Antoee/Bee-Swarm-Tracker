@@ -1,0 +1,443 @@
+{
+  "bees": {
+    "basic": {
+      "name": "Basic Bee",
+      "tier": "basic",
+      "face": ":)",
+      "image": "assets/bees/basic.png",
+      "faceImage": "assets/bee_faces/basic.png"
+    },
+    "bomber": {
+      "name": "Bomber Bee",
+      "tier": "rare",
+      "face": ">:(",
+      "image": "assets/bees/bomber.png",
+      "faceImage": "assets/bee_faces/bomber.png"
+    },
+    "brave": {
+      "name": "Brave Bee",
+      "tier": "rare",
+      "face": ">:)",
+      "image": "assets/bees/brave.png",
+      "faceImage": "assets/bee_faces/brave.png"
+    },
+    "bumble": {
+      "name": "Bumble Bee",
+      "tier": "rare",
+      "face": ":D",
+      "image": "assets/bees/bumble.png",
+      "faceImage": "assets/bee_faces/bumble.png"
+    },
+    "cool": {
+      "name": "Cool Bee",
+      "tier": "rare",
+      "face": "B)",
+      "image": "assets/bees/cool.png",
+      "faceImage": "assets/bee_faces/cool.png"
+    },
+    "hasty": {
+      "name": "Hasty Bee",
+      "tier": "rare",
+      "face": ":>",
+      "image": "assets/bees/hasty.png",
+      "faceImage": "assets/bee_faces/hasty.png"
+    },
+    "looker": {
+      "name": "Looker Bee",
+      "tier": "rare",
+      "face": "oo",
+      "image": "assets/bees/looker.png",
+      "faceImage": "assets/bee_faces/looker.png"
+    },
+    "rad": {
+      "name": "Rad Bee",
+      "tier": "rare",
+      "face": ";)",
+      "image": "assets/bees/rad.png",
+      "faceImage": "assets/bee_faces/rad.png"
+    },
+    "rascal": {
+      "name": "Rascal Bee",
+      "tier": "rare",
+      "face": ">:3",
+      "image": "assets/bees/rascal.png",
+      "faceImage": "assets/bee_faces/rascal.png"
+    },
+    "stubborn": {
+      "name": "Stubborn Bee",
+      "tier": "rare",
+      "face": ":|",
+      "image": "assets/bees/stubborn.png",
+      "faceImage": "assets/bee_faces/stubborn.png"
+    },
+    "bubble": {
+      "name": "Bubble Bee",
+      "tier": "epic",
+      "face": ":O",
+      "image": "assets/bees/bubble.png",
+      "faceImage": "assets/bee_faces/bubble.png"
+    },
+    "bucko": {
+      "name": "Bucko Bee",
+      "tier": "epic",
+      "face": "8>",
+      "image": "assets/bees/bucko.png",
+      "faceImage": "assets/bee_faces/bucko.png"
+    },
+    "commander": {
+      "name": "Commander Bee",
+      "tier": "epic",
+      "face": "[]",
+      "image": "assets/bees/commander.png",
+      "faceImage": "assets/bee_faces/commander.png"
+    },
+    "demo": {
+      "name": "Demo Bee",
+      "tier": "epic",
+      "face": "XP",
+      "image": "assets/bees/demo.png",
+      "faceImage": "assets/bee_faces/demo.png"
+    },
+    "exhausted": {
+      "name": "Exhausted Bee",
+      "tier": "epic",
+      "face": "-_-",
+      "image": "assets/bees/exhausted.png",
+      "faceImage": "assets/bee_faces/exhausted.png"
+    },
+    "fire": {
+      "name": "Fire Bee",
+      "tier": "epic",
+      "face": ">:D",
+      "image": "assets/bees/fire.png",
+      "faceImage": "assets/bee_faces/fire.png"
+    },
+    "frosty": {
+      "name": "Frosty Bee",
+      "tier": "epic",
+      "face": "*_*",
+      "image": "assets/bees/frosty.png",
+      "faceImage": "assets/bee_faces/frosty.png"
+    },
+    "honey": {
+      "name": "Honey Bee",
+      "tier": "epic",
+      "face": ":P",
+      "image": "assets/bees/honey.png",
+      "faceImage": "assets/bee_faces/honey.png"
+    },
+    "rage": {
+      "name": "Rage Bee",
+      "tier": "epic",
+      "face": "!!",
+      "image": "assets/bees/rage.png",
+      "faceImage": "assets/bee_faces/rage.png"
+    },
+    "riley": {
+      "name": "Riley Bee",
+      "tier": "epic",
+      "face": ">:]",
+      "image": "assets/bees/riley.png",
+      "faceImage": "assets/bee_faces/riley.png"
+    },
+    "shocked": {
+      "name": "Shocked Bee",
+      "tier": "epic",
+      "face": "Z!",
+      "image": "assets/bees/shocked.png",
+      "faceImage": "assets/bee_faces/shocked.png"
+    },
+    "baby": {
+      "name": "Baby Bee",
+      "tier": "legendary",
+      "face": "uwu",
+      "image": "assets/bees/baby.png",
+      "faceImage": "assets/bee_faces/baby.png"
+    },
+    "carpenter": {
+      "name": "Carpenter Bee",
+      "tier": "legendary",
+      "face": "T]",
+      "image": "assets/bees/carpenter.png",
+      "faceImage": "assets/bee_faces/carpenter.png"
+    },
+    "demon": {
+      "name": "Demon Bee",
+      "tier": "legendary",
+      "face": ">:)",
+      "image": "assets/bees/demon.png",
+      "faceImage": "assets/bee_faces/demon.png"
+    },
+    "diamond": {
+      "name": "Diamond Bee",
+      "tier": "legendary",
+      "face": "<>",
+      "image": "assets/bees/diamond.png",
+      "faceImage": "assets/bee_faces/diamond.png"
+    },
+    "lion": {
+      "name": "Lion Bee",
+      "tier": "legendary",
+      "face": ":3",
+      "image": "assets/bees/lion.png",
+      "faceImage": "assets/bee_faces/lion.png"
+    },
+    "music": {
+      "name": "Music Bee",
+      "tier": "legendary",
+      "face": "♫",
+      "image": "assets/bees/music.png",
+      "faceImage": "assets/bee_faces/music.png"
+    },
+    "ninja": {
+      "name": "Ninja Bee",
+      "tier": "legendary",
+      "face": "//",
+      "image": "assets/bees/ninja.png",
+      "faceImage": "assets/bee_faces/ninja.png"
+    },
+    "shy": {
+      "name": "Shy Bee",
+      "tier": "legendary",
+      "face": "^_^",
+      "image": "assets/bees/shy.png",
+      "faceImage": "assets/bee_faces/shy.png"
+    },
+    "buoyant": {
+      "name": "Buoyant Bee",
+      "tier": "mythic",
+      "face": "o~",
+      "image": "assets/bees/buoyant.png",
+      "faceImage": "assets/bee_faces/buoyant.png"
+    },
+    "fuzzy": {
+      "name": "Fuzzy Bee",
+      "tier": "mythic",
+      "face": "##",
+      "image": "assets/bees/fuzzy.png",
+      "faceImage": "assets/bee_faces/fuzzy.png"
+    },
+    "precise": {
+      "name": "Precise Bee",
+      "tier": "mythic",
+      "face": "++",
+      "image": "assets/bees/precise.png",
+      "faceImage": "assets/bee_faces/precise.png"
+    },
+    "spicy": {
+      "name": "Spicy Bee",
+      "tier": "mythic",
+      "face": "><",
+      "image": "assets/bees/spicy.png",
+      "faceImage": "assets/bee_faces/spicy.png"
+    },
+    "tadpole": {
+      "name": "Tadpole Bee",
+      "tier": "mythic",
+      "face": "8o",
+      "image": "assets/bees/tadpole.png",
+      "faceImage": "assets/bee_faces/tadpole.png"
+    },
+    "vector": {
+      "name": "Vector Bee",
+      "tier": "mythic",
+      "face": "/\\",
+      "image": "assets/bees/vector.png",
+      "faceImage": "assets/bee_faces/vector.png"
+    },
+    "bear": {
+      "name": "Bear Bee",
+      "tier": "event",
+      "face": ":U",
+      "image": "assets/bees/bear.png",
+      "faceImage": "assets/bee_faces/bear.png"
+    },
+    "cobalt": {
+      "name": "Cobalt Bee",
+      "tier": "event",
+      "face": "||",
+      "image": "assets/bees/cobalt.png",
+      "faceImage": "assets/bee_faces/cobalt.png"
+    },
+    "crimson": {
+      "name": "Crimson Bee",
+      "tier": "event",
+      "face": "<<",
+      "image": "assets/bees/crimson.png",
+      "faceImage": "assets/bee_faces/crimson.png"
+    },
+    "digital": {
+      "name": "Digital Bee",
+      "tier": "event",
+      "face": "01",
+      "image": "assets/bees/digital.png",
+      "faceImage": "assets/bee_faces/digital.png"
+    },
+    "festive": {
+      "name": "Festive Bee",
+      "tier": "event",
+      "face": "*u*",
+      "image": "assets/bees/festive.png",
+      "faceImage": "assets/bee_faces/festive.png"
+    },
+    "gummy": {
+      "name": "Gummy Bee",
+      "tier": "event",
+      "face": ":o",
+      "image": "assets/bees/gummy.png",
+      "faceImage": "assets/bee_faces/gummy.png"
+    },
+    "photon": {
+      "name": "Photon Bee",
+      "tier": "event",
+      "face": "**",
+      "image": "assets/bees/photon.png",
+      "faceImage": "assets/bee_faces/photon.png"
+    },
+    "puppy": {
+      "name": "Puppy Bee",
+      "tier": "event",
+      "face": ":3",
+      "image": "assets/bees/puppy.png",
+      "faceImage": "assets/bee_faces/puppy.png"
+    },
+    "tabby": {
+      "name": "Tabby Bee",
+      "tier": "event",
+      "face": "=^",
+      "image": "assets/bees/tabby.png",
+      "faceImage": "assets/bee_faces/tabby.png"
+    },
+    "vicious": {
+      "name": "Vicious Bee",
+      "tier": "event",
+      "face": "\\/",
+      "image": "assets/bees/vicious.png",
+      "faceImage": "assets/bee_faces/vicious.png"
+    },
+    "windy": {
+      "name": "Windy Bee",
+      "tier": "event",
+      "face": "~_",
+      "image": "assets/bees/windy.png",
+      "faceImage": "assets/bee_faces/windy.png"
+    }
+  },
+  "planters": {
+    "paper_planter": "assets/planters/paper_planter.png",
+    "ticket_planter": "assets/planters/ticket_planter.png",
+    "festive_planter": "assets/planters/festive_planter.png",
+    "sticker_planter": "assets/planters/sticker_planter.png",
+    "plastic_planter": "assets/planters/plastic_planter.png",
+    "candy_planter": "assets/planters/candy_planter.png",
+    "red_clay_planter": "assets/planters/red_clay_planter.png",
+    "blue_clay_planter": "assets/planters/blue_clay_planter.png",
+    "tacky_planter": "assets/planters/tacky_planter.png",
+    "pesticide_planter": "assets/planters/pesticide_planter.png",
+    "heat_treated_planter": "assets/planters/heat_treated_planter.png",
+    "hydroponic_planter": "assets/planters/hydroponic_planter.png",
+    "petal_planter": "assets/planters/petal_planter.png",
+    "planter_of_plenty": ""
+  },
+  "amulets": {
+    "king_beetle_amulet": "assets/amulets/king_beetle_amulet.png",
+    "moon_amulet": "assets/amulets/moon_amulet.png",
+    "ant_amulet": "",
+    "shell_amulet": "",
+    "stick_bug_amulet": "",
+    "cog_amulet": "",
+    "bronze_star_amulet": "assets/amulets/bronze_star_amulet.png",
+    "silver_star_amulet": "assets/amulets/silver_star_amulet.png",
+    "gold_star_amulet": "",
+    "diamond_star_amulet": "",
+    "supreme_star_amulet": "assets/amulets/supreme_star_amulet.png"
+  },
+  "quest_givers": {
+    "black_bear": "assets/quest_givers/black_bear.png",
+    "brown_bear": "assets/quest_givers/brown_bear.png",
+    "mother_bear": "assets/quest_givers/mother_bear.png",
+    "panda_bear": "assets/quest_givers/panda_bear.png",
+    "science_bear": "assets/quest_givers/science_bear.png",
+    "polar_bear": "assets/quest_givers/polar_bear.png",
+    "spirit_bear": "assets/quest_givers/spirit_bear.png",
+    "dapper_bear": "assets/quest_givers/dapper_bear.png",
+    "robo_bear": "assets/quest_givers/robo_bear.png",
+    "gifted_bucko_bee": "assets/quest_givers/gifted_bucko_bee.png",
+    "gifted_riley_bee": "assets/quest_givers/gifted_riley_bee.png",
+    "honey_bee": "assets/quest_givers/honey_bee.png",
+    "onett": "assets/quest_givers/onett.png"
+  },
+  "fields": {
+    "sunflower_field": "assets/fields/sunflower_field.png",
+    "dandelion_field": "assets/fields/dandelion_field.png",
+    "mushroom_field": "assets/fields/mushroom_field.png",
+    "blue_flower_field": "assets/fields/blue_flower_field.png",
+    "clover_field": "assets/fields/clover_field.png",
+    "spider_field": "assets/fields/spider_field.png",
+    "bamboo_field": "assets/fields/bamboo_field.png",
+    "strawberry_field": "assets/fields/strawberry_field.png",
+    "pineapple_patch": "assets/fields/pineapple_patch.png",
+    "stump_field": "assets/fields/stump_field.png",
+    "cactus_field": "assets/fields/cactus_field.png",
+    "pumpkin_patch": "assets/fields/pumpkin_patch.png",
+    "pine_tree_forest": "assets/fields/pine_tree_forest.png",
+    "rose_field": "assets/fields/rose_field.png",
+    "mountain_top_field": "assets/fields/mountain_top_field.png",
+    "coconut_field": "assets/fields/coconut_field.png",
+    "pepper_patch": "assets/fields/pepper_patch.png"
+  },
+  "tools": {
+    "scooper": "assets/tools/scooper.png",
+    "rake": "assets/tools/rake.png",
+    "clippers": "assets/tools/clippers.png",
+    "magnet": "assets/tools/magnet.png",
+    "vacuum": "assets/tools/vacuum.png",
+    "golden_rake": "assets/tools/golden_rake.png",
+    "spark_staff": "assets/tools/spark_staff.png",
+    "porcelain_dipper": "assets/tools/porcelain_dipper.png",
+    "petal_wand": "assets/tools/petal_wand.png",
+    "sticker_seeker": "assets/tools/sticker_seeker.png"
+  },
+  "bags": {
+    "pouch": "assets/bags/pouch.png",
+    "knapsack": "",
+    "jar": "assets/bags/jar.png",
+    "bag": "",
+    "belt_bag": "assets/bags/belt_bag.png",
+    "port_o_hive": "assets/bags/port_o_hive.png",
+    "red_port_o_hive": "assets/bags/red_port_o_hive.png",
+    "blue_port_o_hive": "assets/bags/blue_port_o_hive.png",
+    "porcelain_port_o_hive": "assets/bags/porcelain_port_o_hive.png",
+    "coconut_canister": "assets/bags/coconut_canister.png"
+  },
+  "items": {
+    "basic_egg": "assets/items/basic_egg.png",
+    "silver_egg": "assets/items/silver_egg.png",
+    "gold_egg": "assets/items/gold_egg.png",
+    "diamond_egg": "assets/items/diamond_egg.png",
+    "star_egg": "assets/items/star_egg.png",
+    "mythic_egg": "assets/items/mythic_egg.png",
+    "royal_jelly": "assets/items/royal_jelly.png",
+    "star_jelly": "assets/items/star_jelly.png",
+    "ticket": "assets/items/ticket.png",
+    "stinger": "assets/items/stinger.png",
+    "micro_converter": "assets/items/micro_converter.png",
+    "red_balloon": "assets/items/red_balloon.png",
+    "blue_balloon": "",
+    "gumdrops": "assets/items/gumdrops.png",
+    "glitter": "assets/items/glitter.png",
+    "glue": "assets/items/glue.png",
+    "oil": "assets/items/oil.png",
+    "enzymes": "assets/items/enzymes.png",
+    "red_extract": "assets/items/red_extract.png",
+    "blue_extract": "assets/items/blue_extract.png",
+    "tropical_drink": "assets/items/tropical_drink.png",
+    "magic_bean": "assets/items/magic_bean.png",
+    "cloud_vial": "assets/items/cloud_vial.png",
+    "whirligig": "assets/items/whirligig.png",
+    "coconut": "assets/items/coconut.png",
+    "ant_pass": "assets/items/ant_pass.png",
+    "robo_pass": "assets/items/robo_pass.png"
+  },
+  "stickers": {}
+}
