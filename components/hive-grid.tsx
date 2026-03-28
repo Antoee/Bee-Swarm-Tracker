@@ -4,8 +4,8 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import type { Bee } from "@/lib/types";
 import { getRarityBgColor, HIVE_LAYOUT } from "@/lib/data/constants";
-import { BEE_FACES } from "@/lib/data/faces";
 import { BEE_REGISTRY } from "@/lib/data/bees";
+import { getBeeFaceAsset } from "@/lib/asset-paths";
 import { X } from "lucide-react";
 
 interface HiveGridProps {
@@ -200,10 +200,8 @@ function HiveSlot({ bee, slotNumber, isSelected, onClick, editable }: HiveSlotPr
   const giftedBorderColor = "#ffd509"; // Bright gold for gifted
   const giftedGlow = "drop-shadow(0 0 12px rgba(255, 213, 9, 0.9)) drop-shadow(0 0 6px rgba(255, 213, 9, 0.7))";
   
-  // Get face data from bee registry -> faces lookup
-  const beeDef = bee ? BEE_REGISTRY[bee.name] : null;
-  const faceId = beeDef?.face || "basic";
-  const faceData = bee ? BEE_FACES[faceId] || { eyes: "happy", mouth: "smile" } : null;
+  // Get bee face PNG asset
+  const beeFaceUrl = bee ? getBeeFaceAsset(bee.name) : null;
 
   // Flat-top hexagon SVG points for viewBox 0 0 100 87
   // Flat edges on TOP and BOTTOM, pointy edges on LEFT and RIGHT
@@ -256,11 +254,16 @@ function HiveSlot({ bee, slotNumber, isSelected, onClick, editable }: HiveSlotPr
           />
         )}
 
-        {/* Bee Face - rendered directly inside SVG at center (50, 43.5) */}
-        {bee && faceData && (
-          <g transform="translate(50, 43.5)">
-            <BeeFaceSVG faceData={faceData} />
-          </g>
+        {/* Bee Face - PNG image clipped to hexagon */}
+        {bee && beeFaceUrl && (
+          <image
+            href={beeFaceUrl}
+            x="20"
+            y="8"
+            width="60"
+            height="60"
+            preserveAspectRatio="xMidYMid meet"
+          />
         )}
 
         {/* Level Badge - Bottom LEFT near left point */}
@@ -283,230 +286,6 @@ function HiveSlot({ bee, slotNumber, isSelected, onClick, editable }: HiveSlotPr
   );
 }
 
-interface BeeFaceProps {
-  faceData: { eyes: string; mouth: string };
-}
-
-// SVG group version of bee face - renders at origin, use transform to position
-function BeeFaceSVG({ faceData }: BeeFaceProps) {
-  const faceColor = "#1a1a1a";
-  
-  // Face is centered at 0,0 - eyes at y=-10, mouth at y=10
-  // All coordinates are relative to center (0,0)
-  return (
-    <g>
-      {/* Eyes - centered around y=-10 */}
-      <g fill={faceColor}>
-        {faceData.eyes === "happy" && (
-          <>
-            <ellipse cx="-10" cy="-10" rx="5" ry="6" />
-            <ellipse cx="10" cy="-10" rx="5" ry="6" />
-          </>
-        )}
-        {faceData.eyes === "angry" && (
-          <>
-            <ellipse cx="-10" cy="-10" rx="5" ry="5" />
-            <ellipse cx="10" cy="-10" rx="5" ry="5" />
-            <line x1="-16" y1="-16" x2="-4" y2="-12" stroke={faceColor} strokeWidth="2.5" />
-            <line x1="16" y1="-16" x2="4" y2="-12" stroke={faceColor} strokeWidth="2.5" />
-          </>
-        )}
-        {faceData.eyes === "cool" && (
-          <>
-            <rect x="-18" y="-13" width="14" height="7" rx="1" />
-            <rect x="4" y="-13" width="14" height="7" rx="1" />
-          </>
-        )}
-        {faceData.eyes === "wide" && (
-          <>
-            <circle cx="-10" cy="-10" r="6" />
-            <circle cx="10" cy="-10" r="6" />
-            <circle cx="-10" cy="-10" r="2.5" fill="white" />
-            <circle cx="10" cy="-10" r="2.5" fill="white" />
-          </>
-        )}
-        {faceData.eyes === "big" && (
-          <>
-            <circle cx="-10" cy="-10" r="7" />
-            <circle cx="10" cy="-10" r="7" />
-            <circle cx="-9" cy="-11" r="2.5" fill="white" />
-            <circle cx="11" cy="-11" r="2.5" fill="white" />
-          </>
-        )}
-        {faceData.eyes === "tired" && (
-          <>
-            <path d="M -16 -8 Q -10 -14 -4 -8" fill="none" stroke={faceColor} strokeWidth="2.5" />
-            <path d="M 4 -8 Q 10 -14 16 -8" fill="none" stroke={faceColor} strokeWidth="2.5" />
-          </>
-        )}
-        {faceData.eyes === "shocked" && (
-          <>
-            <circle cx="-10" cy="-10" r="6" fill="none" stroke={faceColor} strokeWidth="2.5" />
-            <circle cx="10" cy="-10" r="6" fill="none" stroke={faceColor} strokeWidth="2.5" />
-            <circle cx="-10" cy="-10" r="2.5" />
-            <circle cx="10" cy="-10" r="2.5" />
-          </>
-        )}
-        {faceData.eyes === "cute" && (
-          <>
-            <ellipse cx="-10" cy="-10" rx="6" ry="7" />
-            <ellipse cx="10" cy="-10" rx="6" ry="7" />
-            <ellipse cx="-8" cy="-12" rx="2.5" ry="3" fill="white" />
-            <ellipse cx="12" cy="-12" rx="2.5" ry="3" fill="white" />
-          </>
-        )}
-        {faceData.eyes === "ninja" && (
-          <>
-            <line x1="-18" y1="-10" x2="-2" y2="-10" stroke={faceColor} strokeWidth="4" />
-            <line x1="2" y1="-10" x2="18" y2="-10" stroke={faceColor} strokeWidth="4" />
-          </>
-        )}
-        {faceData.eyes === "evil" && (
-          <>
-            <polygon points="-14,-6 -10,-16 -6,-6" />
-            <polygon points="6,-6 10,-16 14,-6" />
-          </>
-        )}
-        {faceData.eyes === "digital" && (
-          <>
-            <rect x="-16" y="-14" width="10" height="10" />
-            <rect x="6" y="-14" width="10" height="10" />
-          </>
-        )}
-        {(faceData.eyes === "determined" || faceData.eyes === "stern" || faceData.eyes === "fierce") && (
-          <>
-            <ellipse cx="-10" cy="-10" rx="5" ry="5" />
-            <ellipse cx="10" cy="-10" rx="5" ry="5" />
-            <line x1="-16" y1="-16" x2="-4" y2="-13" stroke={faceColor} strokeWidth="2.5" />
-            <line x1="16" y1="-16" x2="4" y2="-13" stroke={faceColor} strokeWidth="2.5" />
-          </>
-        )}
-        {(faceData.eyes === "mischief" || faceData.eyes === "shy") && (
-          <>
-            <path d="M -14 -10 Q -10 -6 -6 -10" fill="none" stroke={faceColor} strokeWidth="2.5" />
-            <path d="M 6 -10 Q 10 -6 14 -10" fill="none" stroke={faceColor} strokeWidth="2.5" />
-          </>
-        )}
-        {faceData.eyes === "cat" && (
-          <>
-            <ellipse cx="-10" cy="-10" rx="5" ry="6" />
-            <ellipse cx="10" cy="-10" rx="5" ry="6" />
-            <ellipse cx="-10" cy="-10" rx="2" ry="5" fill="white" />
-            <ellipse cx="10" cy="-10" rx="2" ry="5" fill="white" />
-          </>
-        )}
-        {faceData.eyes === "puppy" && (
-          <>
-            <ellipse cx="-10" cy="-10" rx="6" ry="7" />
-            <ellipse cx="10" cy="-10" rx="6" ry="7" />
-            <ellipse cx="-8" cy="-12" rx="3" ry="3.5" fill="white" />
-            <ellipse cx="12" cy="-12" rx="3" ry="3.5" fill="white" />
-          </>
-        )}
-        {(faceData.eyes === "glow" || faceData.eyes === "sparkle") && (
-          <>
-            <circle cx="-10" cy="-10" r="6" fill="none" stroke={faceColor} strokeWidth="2" />
-            <circle cx="10" cy="-10" r="6" fill="none" stroke={faceColor} strokeWidth="2" />
-            <circle cx="-10" cy="-10" r="4" />
-            <circle cx="10" cy="-10" r="4" />
-          </>
-        )}
-        {(faceData.eyes === "gummy" || faceData.eyes === "swirl" || faceData.eyes === "fuzzy" || faceData.eyes === "focus" || faceData.eyes === "rage") && (
-          <>
-            <ellipse cx="-10" cy="-10" rx="5" ry="6" />
-            <ellipse cx="10" cy="-10" rx="5" ry="6" />
-          </>
-        )}
-      </g>
-
-      {/* Mouth - centered around y=10 */}
-      <g fill={faceColor}>
-        {faceData.mouth === "smile" && (
-          <path d="M -10 8 Q 0 18 10 8" fill="none" stroke={faceColor} strokeWidth="2.5" strokeLinecap="round" />
-        )}
-        {faceData.mouth === "grin" && (
-          <path d="M -12 6 Q 0 18 12 6" fill="none" stroke={faceColor} strokeWidth="3" strokeLinecap="round" />
-        )}
-        {faceData.mouth === "teeth" && (
-          <>
-            <path d="M -12 6 Q 0 16 12 6" fill="none" stroke={faceColor} strokeWidth="2.5" />
-            <rect x="-8" y="6" width="4" height="5" fill="white" />
-            <rect x="-2" y="6" width="4" height="5" fill="white" />
-            <rect x="4" y="6" width="4" height="5" fill="white" />
-          </>
-        )}
-        {faceData.mouth === "frown" && (
-          <path d="M -10 14 Q 0 6 10 14" fill="none" stroke={faceColor} strokeWidth="2.5" strokeLinecap="round" />
-        )}
-        {faceData.mouth === "o" && (
-          <ellipse cx="0" cy="10" rx="5" ry="6" />
-        )}
-        {faceData.mouth === "small" && (
-          <ellipse cx="0" cy="10" rx="3" ry="3" />
-        )}
-        {faceData.mouth === "open" && (
-          <ellipse cx="0" cy="10" rx="6" ry="5" />
-        )}
-        {faceData.mouth === "tongue" && (
-          <>
-            <path d="M -10 8 Q 0 14 10 8" fill="none" stroke={faceColor} strokeWidth="2.5" />
-            <ellipse cx="0" cy="14" rx="4" ry="5" fill="#ff6b6b" />
-          </>
-        )}
-        {faceData.mouth === "line" && (
-          <line x1="-8" y1="10" x2="8" y2="10" stroke={faceColor} strokeWidth="2.5" strokeLinecap="round" />
-        )}
-        {faceData.mouth === "smirk" && (
-          <path d="M -8 10 Q 4 14 10 6" fill="none" stroke={faceColor} strokeWidth="2.5" strokeLinecap="round" />
-        )}
-        {faceData.mouth === "sing" && (
-          <ellipse cx="0" cy="10" rx="4" ry="5" fill="none" stroke={faceColor} strokeWidth="2.5" />
-        )}
-        {faceData.mouth === "roar" && (
-          <>
-            <ellipse cx="0" cy="10" rx="8" ry="6" />
-            <rect x="-10" y="7" width="5" height="4" fill="white" />
-            <rect x="5" y="7" width="5" height="4" fill="white" />
-          </>
-        )}
-        {faceData.mouth === "binary" && (
-          <>
-            <rect x="-8" y="8" width="3" height="5" />
-            <rect x="-3" y="8" width="3" height="5" />
-            <rect x="2" y="8" width="3" height="5" />
-            <rect x="7" y="8" width="3" height="5" />
-          </>
-        )}
-        {faceData.mouth === "pant" && (
-          <>
-            <path d="M -10 8 Q 0 16 10 8" fill="none" stroke={faceColor} strokeWidth="2.5" />
-            <ellipse cx="0" cy="14" rx="5" ry="4" fill="#ff8888" />
-          </>
-        )}
-        {faceData.mouth === "meow" && (
-          <path d="M -6 10 L 0 14 L 6 10" fill="none" stroke={faceColor} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-        )}
-        {faceData.mouth === "blow" && (
-          <>
-            <ellipse cx="0" cy="10" rx="4" ry="4" fill="none" stroke={faceColor} strokeWidth="2.5" />
-            <circle cx="10" cy="8" r="2" fill="#87ceeb" />
-            <circle cx="15" cy="5" r="1.5" fill="#87ceeb" />
-          </>
-        )}
-      </g>
-    </g>
-  );
-}
-
-// Legacy BeeFace for popup (uses div/svg wrapper)
-function BeeFace({ faceData }: BeeFaceProps) {
-  return (
-    <svg viewBox="-25 -25 50 50" className="w-8 h-8">
-      <BeeFaceSVG faceData={faceData} />
-    </svg>
-  );
-}
-
 interface BeeDetailPopupProps {
   bee: Bee;
   onClose: () => void;
@@ -515,19 +294,16 @@ interface BeeDetailPopupProps {
 function BeeDetailPopup({ bee, onClose }: BeeDetailPopupProps) {
   const rarityColor = getRarityBgColor(bee.type);
   const borderColor = "#c9a227";
-  // Get face from BEE_REGISTRY -> BEE_FACES lookup
-  const beeDef = BEE_REGISTRY[bee.name];
-  const faceId = beeDef?.face || "basic";
-  const faceData = BEE_FACES[faceId] || { eyes: "happy", mouth: "smile" };
-  
+  const beeFaceUrl = getBeeFaceAsset(bee.name);
+
   return (
     <>
       {/* Backdrop */}
-      <div 
+      <div
         className="fixed inset-0 z-50 bg-black/60"
         onClick={onClose}
       />
-      
+
       {/* Popup */}
       <div className="fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 max-w-[90vw] animate-in fade-in zoom-in-95 duration-200">
         <div className="bg-[#1f1f1f] rounded-xl border border-zinc-700 shadow-2xl overflow-hidden">
@@ -537,18 +313,25 @@ function BeeDetailPopup({ bee, onClose }: BeeDetailPopupProps) {
             <div className="relative shrink-0" style={{ width: "60px", height: "52px" }}>
               <svg viewBox="0 0 100 87" className="w-full h-full">
                 <polygon
-                  points="50,0 100,25 100,62 50,87 0,62 0,25"
+                  points="25,0 75,0 100,43.5 75,87 25,87 0,43.5"
                   fill={rarityColor}
                   stroke={bee.gifted ? "#ffd509" : borderColor}
                   strokeWidth={bee.gifted ? "4" : "3"}
                   style={{ filter: bee.gifted ? "drop-shadow(0 0 6px rgba(255, 213, 9, 0.7))" : undefined }}
                 />
+                {beeFaceUrl && (
+                  <image
+                    href={beeFaceUrl}
+                    x="25"
+                    y="12"
+                    width="50"
+                    height="50"
+                    preserveAspectRatio="xMidYMid meet"
+                  />
+                )}
               </svg>
-              <div className="absolute inset-0 flex items-center justify-center" style={{ paddingBottom: "4px" }}>
-                <BeeFace faceData={faceData} />
-              </div>
               {/* Level badge */}
-              <div 
+              <div
                 className="absolute bottom-0 left-1 text-[10px] font-bold text-white"
                 style={{ textShadow: "1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000" }}
               >
@@ -681,13 +464,11 @@ export function BeeCountList({ bees }: BeeCountListProps) {
           <span className="w-12 text-center font-semibold">Normal</span>
         </div>
         {sortedBees.map((beeData) => {
-          // Get face data and rarity for this bee
           const beeDef = BEE_REGISTRY[beeData.name];
-          const faceId = beeDef?.face || "basic";
-          const faceData = BEE_FACES[faceId] || { eyes: "happy", mouth: "smile" };
           const rarity = beeDef?.rarity || "common";
           const rarityBgColor = getRarityBgColor(rarity);
-          
+          const faceUrl = getBeeFaceAsset(beeData.name);
+
           return (
             <div
               key={beeData.name}
@@ -696,17 +477,22 @@ export function BeeCountList({ bees }: BeeCountListProps) {
               {/* Bee Face with rarity background hexagon */}
               <div className="w-9 h-9 shrink-0 mr-2 relative">
                 <svg viewBox="0 0 36 36" className="w-full h-full">
-                  {/* Hexagon background with rarity color */}
                   <polygon
                     points="9,0 27,0 36,18 27,36 9,36 0,18"
                     fill={rarityBgColor}
                     stroke="#c9a227"
                     strokeWidth="1.5"
                   />
-                  {/* Face centered in hexagon */}
-                  <g transform="translate(18, 18) scale(0.45)">
-                    <BeeFaceSVG faceData={faceData} />
-                  </g>
+                  {faceUrl && (
+                    <image
+                      href={faceUrl}
+                      x="6"
+                      y="4"
+                      width="24"
+                      height="24"
+                      preserveAspectRatio="xMidYMid meet"
+                    />
+                  )}
                 </svg>
               </div>
               {/* Bee Name */}

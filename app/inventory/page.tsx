@@ -12,6 +12,7 @@ import {
   Check,
   Search,
 } from "lucide-react";
+import { getItemIconAsset } from "@/lib/asset-paths";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -151,8 +152,16 @@ function InventoryContent() {
               style={{ animationDelay: `${Math.min(index * 20, 500)}ms` }}
             >
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center shrink-0">
-                  <Package className="h-5 w-5 text-muted-foreground" />
+                <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center shrink-0 overflow-hidden">
+                  {getItemIconAsset(item.name) ? (
+                    <img
+                      src={getItemIconAsset(item.name)!}
+                      alt={item.name}
+                      className="h-8 w-8 object-contain"
+                    />
+                  ) : (
+                    <Package className="h-5 w-5 text-muted-foreground" />
+                  )}
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-foreground truncate">

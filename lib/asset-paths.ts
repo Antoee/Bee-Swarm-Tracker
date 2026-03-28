@@ -268,3 +268,71 @@ const NECTAR_ICON_MAP: Record<string, string> = {
 export function getNectarIconAsset(nectarType: string): string | null {
   return NECTAR_ICON_MAP[nectarType.toLowerCase()] || null;
 }
+
+// ─── Item Icons ──────────────────────────────────────────────────────────────
+
+const ITEM_ICON_MAP: Record<string, string> = {
+  // Crafting Materials
+  "Blue Extract": "/assets/items/Regular/Crafting Materials/Blue_Extract.png",
+  "Red Extract": "/assets/items/Regular/Crafting Materials/Red_Extract.png",
+  "Enzymes": "/assets/items/Regular/Crafting Materials/Enzymes.png",
+  "Oil": "/assets/items/Regular/Crafting Materials/Oil.png",
+  "Glue": "/assets/items/Regular/Crafting Materials/Glue.png",
+  "Glitter": "/assets/items/Regular/Crafting Materials/Glitter.png",
+  "Tropical Drink": "/assets/items/Regular/Crafting Materials/Tropical_Drink.png",
+  "Super Smoothie": "/assets/items/Regular/Crafting Materials/Super_Smoothie.png",
+  "Purple Potion": "/assets/items/Regular/Crafting Materials/Purple_Potion.png",
+  // Treats
+  "Treat": "/assets/items/Regular/Treats/Treat.png",
+  "Blueberry": "/assets/items/Regular/Treats/Blueberry.png",
+  "Strawberry": "/assets/items/Regular/Treats/Strawberry.png",
+  "Pineapple": "/assets/items/Regular/Treats/Pineapple.png",
+  "Sunflower Seed": "/assets/items/Regular/Treats/Sunflower_Seed.png",
+  "Moon Charm": "/assets/items/Regular/Treats/Moon_Charm.png",
+  "Bitterberry": "/assets/items/Regular/Treats/Bitterberry.png",
+  "Neonberry": "/assets/items/Regular/Treats/Neonberry.png",
+  "Atomic Treat": "/assets/items/Regular/Treats/Atomic_Treat.png",
+  "Star Treat": "/assets/items/Regular/Treats/Star_Treat.png",
+  // Waxes
+  "Soft Wax": "/assets/items/Regular/Waxes/Soft_Wax.png",
+  "Hard Wax": "/assets/items/Regular/Waxes/Hard_Wax.png",
+  "Swirled Wax": "/assets/items/Regular/Waxes/Swirled_Wax.png",
+  "Caustic Wax": "/assets/items/Regular/Waxes/Caustic_Wax.png",
+  // Nectar Vials
+  "Comforting Vial": "/assets/items/Regular/Nectar Vials/Comforting_Vial.png",
+  "Motivating Vial": "/assets/items/Regular/Nectar Vials/Motivating_Vial.png",
+  "Satisfying Vial": "/assets/items/Regular/Nectar Vials/Satisfying_Vial.png",
+  "Refreshing Vial": "/assets/items/Regular/Nectar Vials/Refreshingvial.png",
+  "Invigorating Vial": "/assets/items/Regular/Nectar Vials/Invigorating_Vial.png",
+  // Dice
+  "Field Dice": "/assets/items/Regular/Dice/Field_Dice.png",
+  "Smooth Dice": "/assets/items/Regular/Dice/Smooth_Dice.png",
+  "Loaded Dice": "/assets/items/Regular/Dice/Loaded_Dice.png",
+  // Balloons
+  "Red Balloon": "/assets/items/Regular/Ballons/Red_Balloon.png",
+  "Blue Balloon": "/assets/items/Regular/Ballons/Pink_Balloon.png",
+  "Black Balloon": "/assets/items/Regular/Ballons/Black_Balloon.png",
+  "White Balloon": "/assets/items/Regular/Ballons/White_Balloon.png",
+  // Drives
+  "Red Drive": "/assets/items/Regular/Drives/Red_Drive.png",
+  "Blue Drive": "/assets/items/Regular/Drives/Blue_Drive.png",
+  "White Drive": "/assets/items/Regular/Drives/White_Drive.png",
+  "Glitched Drive": "/assets/items/Regular/Drives/Glitched_Drive.png",
+  "Broken Drive": "/assets/items/Regular/Drives/Broken_Drive.png",
+  // Currencies
+  "Ticket": "/assets/items/Currencies/Ticket.png",
+  "Cog": "/assets/items/Currencies/Cog.png",
+  "Brick": "/assets/items/Currencies/Brick.png",
+  // Limited/Event
+  "Festive Bean": "/assets/items/Limited-or-Event/Beesmas/Festive_Bean.png",
+  "Snowflake": "/assets/items/Limited-or-Event/Beesmas/Snowflake.png",
+  "Gingerbread Bear": "/assets/items/Limited-or-Event/Beesmas/Gingerbread_Bear.png",
+  "Present": "/assets/items/Limited-or-Event/Beesmas/Present.png",
+  "Spirit Petal": "/assets/items/Limited-or-Event/Quest Exclusive/Spirit_Petal.png",
+  "Translator": "/assets/items/Limited-or-Event/Quest Exclusive/Translator.png",
+  "Basic Egg": "/assets/items/Limited-or-Event/Quest Exclusive/Basic_Egg.png",
+};
+
+export function getItemIconAsset(itemName: string): string | null {
+  return ITEM_ICON_MAP[itemName] || null;
+}

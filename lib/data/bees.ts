@@ -45,253 +45,253 @@ export interface BeeDefinition {
 // BEE REGISTRY - Add new bees here!
 // ============================================
 export const BEE_REGISTRY: Record<string, BeeDefinition> = {
-  // -------- COMMON BEES --------
-  "Basic Bee": { 
-    rarity: "common", 
+  // -------- COMMON (1) --------
+  "Basic Bee": {
+    rarity: "common",
     face: "basic",
     description: "A basic bee with no special abilities.",
     baseStats: { attack: 1, gather: 1, speed: 14, energy: 20 }
   },
-  "Bomber Bee": { 
-    rarity: "common", 
+
+  // -------- RARE (9) --------
+  "Bomber Bee": {
+    rarity: "rare",
     face: "bomber",
     description: "Drops bombs that collect pollen in an area.",
     abilities: ["Buzz Bomb"],
     baseStats: { attack: 1, gather: 1, speed: 14, energy: 20 }
   },
-  "Brave Bee": { 
-    rarity: "common", 
+  "Brave Bee": {
+    rarity: "rare",
     face: "brave",
     description: "A courageous bee that leads the charge.",
     abilities: ["Brave Bash"],
     baseStats: { attack: 2, gather: 1, speed: 14, energy: 20 }
   },
-  "Bumble Bee": { 
-    rarity: "common", 
+  "Bumble Bee": {
+    rarity: "rare",
     face: "bumble",
     description: "A large, fluffy bee.",
     baseStats: { attack: 1, gather: 2, speed: 12, energy: 25 }
   },
-  "Cool Bee": { 
-    rarity: "common", 
+  "Cool Bee": {
+    rarity: "rare",
     face: "cool",
     description: "A bee with sunglasses.",
     abilities: ["Blue Boost"],
     baseStats: { attack: 1, gather: 1, speed: 15, energy: 20 }
   },
-  "Hasty Bee": { 
-    rarity: "common", 
+  "Hasty Bee": {
+    rarity: "rare",
     face: "hasty",
     description: "An extremely fast bee.",
     abilities: ["Haste"],
     baseStats: { attack: 1, gather: 1, speed: 18, energy: 15 }
   },
-  "Looker Bee": { 
-    rarity: "common", 
+  "Looker Bee": {
+    rarity: "rare",
     face: "looker",
     description: "A bee with enhanced vision.",
     abilities: ["Focus"],
     baseStats: { attack: 1, gather: 1, speed: 14, energy: 20 }
   },
-  "Rad Bee": { 
-    rarity: "common", 
+  "Rad Bee": {
+    rarity: "rare",
     face: "rad",
     description: "A totally radical bee.",
     abilities: ["Red Boost"],
     baseStats: { attack: 1, gather: 1, speed: 15, energy: 20 }
   },
-  "Stubborn Bee": { 
-    rarity: "common", 
+  "Rascal Bee": {
+    rarity: "rare",
+    face: "rascal",
+    description: "A mischievous bee.",
+    abilities: ["Rascal Trick"],
+    baseStats: { attack: 2, gather: 2, speed: 15, energy: 20 }
+  },
+  "Stubborn Bee": {
+    rarity: "rare",
     face: "stubborn",
     description: "A stubborn bee that won't give up.",
     abilities: ["Persist"],
     baseStats: { attack: 1, gather: 1, speed: 12, energy: 30 }
   },
 
-  // -------- RARE BEES --------
-  "Rascal Bee": { 
-    rarity: "rare", 
-    face: "rascal",
-    description: "A mischievous bee.",
-    abilities: ["Rascal Trick"],
-    baseStats: { attack: 2, gather: 2, speed: 15, energy: 20 }
-  },
-  "Bubble Bee": { 
-    rarity: "rare", 
+  // -------- EPIC (11) --------
+  "Bubble Bee": {
+    rarity: "epic",
     face: "bubble",
     description: "Creates bubbles that collect pollen.",
     abilities: ["Bubble Bomb"],
     baseStats: { attack: 1, gather: 3, speed: 14, energy: 20 }
   },
-  "Bucko Bee": { 
-    rarity: "rare", 
+  "Bucko Bee": {
+    rarity: "epic",
     face: "bucko",
     description: "A blue bee that commands blue bees.",
     abilities: ["Blue Bomb"],
     baseStats: { attack: 2, gather: 2, speed: 14, energy: 20 }
   },
-  "Commander Bee": { 
-    rarity: "rare", 
+  "Commander Bee": {
+    rarity: "epic",
     face: "commander",
     description: "Commands other bees to work harder.",
     abilities: ["Command"],
     baseStats: { attack: 3, gather: 1, speed: 14, energy: 20 }
   },
-  "Demo Bee": { 
-    rarity: "rare", 
+  "Demo Bee": {
+    rarity: "epic",
     face: "demo",
     description: "An explosive specialist.",
     abilities: ["Bomb Sync"],
     baseStats: { attack: 2, gather: 2, speed: 14, energy: 20 }
   },
-  "Exhausted Bee": { 
-    rarity: "rare", 
+  "Exhausted Bee": {
+    rarity: "epic",
     face: "exhausted",
     description: "Always tired but powerful when awake.",
     abilities: ["Grogginess"],
     baseStats: { attack: 1, gather: 3, speed: 10, energy: 40 }
   },
-  "Fire Bee": { 
-    rarity: "rare", 
+  "Fire Bee": {
+    rarity: "epic",
     face: "fire",
     description: "A flaming hot bee.",
     abilities: ["Flame Heat", "Warm Up"],
     baseStats: { attack: 3, gather: 1, speed: 14, energy: 20 }
   },
-  "Frosty Bee": { 
-    rarity: "rare", 
+  "Frosty Bee": {
+    rarity: "epic",
     face: "frosty",
     description: "An ice-cold bee.",
     abilities: ["Freeze Aura"],
     baseStats: { attack: 2, gather: 2, speed: 13, energy: 20 }
   },
-  "Honey Bee": { 
-    rarity: "rare", 
+  "Honey Bee": {
+    rarity: "epic",
     face: "honey",
     description: "Produces extra honey.",
     abilities: ["Honey Gift", "Honey Mark"],
     baseStats: { attack: 1, gather: 2, speed: 14, energy: 25, convert: 150 }
   },
-  "Rage Bee": { 
-    rarity: "rare", 
+  "Rage Bee": {
+    rarity: "epic",
     face: "rage",
     description: "Gets angry and attacks faster.",
     abilities: ["Rage"],
     baseStats: { attack: 4, gather: 1, speed: 14, energy: 20 }
   },
-  "Riley Bee": { 
-    rarity: "rare", 
+  "Riley Bee": {
+    rarity: "epic",
     face: "riley",
     description: "A red bee that commands red bees.",
     abilities: ["Red Bomb"],
     baseStats: { attack: 2, gather: 2, speed: 14, energy: 20 }
   },
-  "Shocked Bee": { 
-    rarity: "rare", 
+  "Shocked Bee": {
+    rarity: "epic",
     face: "shocked",
     description: "Shocks enemies with electricity.",
     abilities: ["Static Shock"],
     baseStats: { attack: 2, gather: 2, speed: 16, energy: 18 }
   },
 
-  // -------- EPIC BEES --------
-  "Baby Bee": { 
-    rarity: "epic", 
+  // -------- LEGENDARY (8) --------
+  "Baby Bee": {
+    rarity: "legendary",
     face: "baby",
     description: "A cute baby bee that finds treats.",
     abilities: ["Baby Love"],
     baseStats: { attack: 1, gather: 3, speed: 13, energy: 25 }
   },
-  "Carpenter Bee": { 
-    rarity: "epic", 
+  "Carpenter Bee": {
+    rarity: "legendary",
     face: "carpenter",
     description: "Builds structures to help gather.",
     abilities: ["Carpentry"],
     baseStats: { attack: 2, gather: 3, speed: 14, energy: 25 }
   },
-  "Demon Bee": { 
-    rarity: "epic", 
+  "Demon Bee": {
+    rarity: "legendary",
     face: "demon",
     description: "A demonic bee with dark powers.",
     abilities: ["Dark Scythe"],
     baseStats: { attack: 5, gather: 1, speed: 15, energy: 20 }
   },
-  "Diamond Bee": { 
-    rarity: "epic", 
+  "Diamond Bee": {
+    rarity: "legendary",
     face: "diamond",
     description: "A bee made of pure diamond.",
     abilities: ["Diamonds"],
     baseStats: { attack: 2, gather: 4, speed: 14, energy: 30 }
   },
-  "Lion Bee": { 
-    rarity: "epic", 
+  "Lion Bee": {
+    rarity: "legendary",
     face: "lion",
     description: "A fierce lion-like bee.",
     abilities: ["Roar"],
     baseStats: { attack: 4, gather: 2, speed: 14, energy: 25 }
   },
-  "Music Bee": { 
-    rarity: "epic", 
+  "Music Bee": {
+    rarity: "legendary",
     face: "music",
     description: "Creates melody tokens.",
     abilities: ["Melody", "Rhythm"],
     baseStats: { attack: 1, gather: 4, speed: 14, energy: 25 }
   },
-  "Ninja Bee": { 
-    rarity: "epic", 
+  "Ninja Bee": {
+    rarity: "legendary",
     face: "ninja",
     description: "A stealthy ninja bee.",
     abilities: ["Ninja Stars", "Haste+"],
     baseStats: { attack: 4, gather: 2, speed: 18, energy: 20 }
   },
-
-  // -------- LEGENDARY BEES --------
-  "Shy Bee": { 
-    rarity: "legendary", 
+  "Shy Bee": {
+    rarity: "legendary",
     face: "shy",
     description: "A shy bee that hides but is powerful.",
     abilities: ["Red/Blue Boost"],
     baseStats: { attack: 2, gather: 5, speed: 14, energy: 30 }
   },
-  "Buoyant Bee": { 
-    rarity: "legendary", 
+
+  // -------- MYTHIC (6) --------
+  "Buoyant Bee": {
+    rarity: "mythic",
     face: "buoyant",
     description: "Floats and creates balloons.",
     abilities: ["Balloon", "Inflate"],
     baseStats: { attack: 2, gather: 5, speed: 15, energy: 30 }
   },
-  "Fuzzy Bee": { 
-    rarity: "legendary", 
+  "Fuzzy Bee": {
+    rarity: "mythic",
     face: "fuzzy",
     description: "An extremely fluffy bee.",
     abilities: ["Fuzz Bombs"],
     baseStats: { attack: 3, gather: 5, speed: 13, energy: 35 }
   },
-  "Precise Bee": { 
-    rarity: "legendary", 
+  "Precise Bee": {
+    rarity: "mythic",
     face: "precise",
     description: "Has perfect accuracy.",
     abilities: ["Precision", "Target Practice"],
     baseStats: { attack: 4, gather: 4, speed: 14, energy: 25 }
   },
-
-  // -------- MYTHIC BEES --------
-  "Spicy Bee": { 
-    rarity: "mythic", 
+  "Spicy Bee": {
+    rarity: "mythic",
     face: "spicy",
     description: "An extremely spicy bee.",
     abilities: ["Inferno", "Flame Fuel"],
     baseStats: { attack: 5, gather: 5, speed: 15, energy: 30 }
   },
-  "Tadpole Bee": { 
-    rarity: "mythic", 
+  "Tadpole Bee": {
+    rarity: "mythic",
     face: "tadpole",
     description: "A frog-like bee that summons frogs.",
     abilities: ["Summon Frog", "Bubble Bomb+"],
     baseStats: { attack: 4, gather: 6, speed: 14, energy: 35 }
   },
-  "Vector Bee": { 
-    rarity: "mythic", 
+  "Vector Bee": {
+    rarity: "mythic",
     face: "vector",
     description: "A geometric bee with math powers.",
     abilities: ["Vector", "Mark Surge"],

@@ -7,7 +7,6 @@ import {
   LayoutDashboard,
   Hexagon,
   Scroll,
-  Shield,
   Sticker,
   Flower2,
   Calculator,
@@ -17,6 +16,7 @@ import {
   Hammer,
   Package,
   BarChart3,
+  LineChart,
   X,
 } from "lucide-react";
 import { useApp } from "@/components/app-shell";
@@ -24,11 +24,11 @@ import { useApp } from "@/components/app-shell";
 const navItems = [
   { name: "Dashboard", href: "/", icon: LayoutDashboard },
   { name: "Stats", href: "/stats", icon: BarChart3 },
+  { name: "Graphs", href: "/graphs", icon: LineChart },
   { name: "Total Items", href: "/inventory", icon: Package },
   { name: "Hive Layout", href: "/hive", icon: Hexagon },
   { name: "Hive Builder", href: "/hive/builder", icon: Hammer },
   { name: "Quests", href: "/quests", icon: Scroll },
-  { name: "Equipment", href: "/equipment", icon: Shield },
   { name: "Stickers", href: "/stickers", icon: Sticker },
   { name: "Planters", href: "/planters", icon: Flower2 },
   { name: "Calculators", href: "/calculators", icon: Calculator },

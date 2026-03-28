@@ -13,12 +13,14 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Bee } from "@/lib/types";
-import { BEE_DATA, getRarityBgColor, RARITY_COLORS } from "@/lib/test-data";
+import { BEE_REGISTRY } from "@/lib/data/bees";
+import { getRarityBgColor } from "@/lib/data/constants";
+import { getBeeFaceAsset } from "@/lib/asset-paths";
 
-// All bee names from BEE_DATA
-const BEE_PALETTE = Object.keys(BEE_DATA).map(name => ({
+// All bee names from BEE_REGISTRY
+const BEE_PALETTE = Object.keys(BEE_REGISTRY).map(name => ({
   name,
-  type: BEE_DATA[name].rarity,
+  type: BEE_REGISTRY[name].rarity,
 }));
 
 const HIVE_LIBRARY_KEY = "hivetracker:hive-library";
@@ -72,7 +74,7 @@ function HiveBuilder() {
     if (selectedPaletteBee) {
       // Place bee
       const newHive = [...hive];
-      const beeData = BEE_DATA[selectedPaletteBee];
+      const beeData = BEE_REGISTRY[selectedPaletteBee];
       if (beeData) {
         newHive[index] = {
           id: `${index}`,
@@ -307,47 +309,71 @@ function HiveBuilder() {
               )}
             </div>
 
-            {/* Bee Grid */}
+            {/* Bee Grid - Honeycomb palette with PNG faces */}
             <div className="grid grid-cols-5 gap-1.5 max-h-[400px] overflow-y-auto pr-1">
-              {filteredPalette.map((bee) => (
-                <button
-                  key={bee.name}
-                  onClick={() =>
-                    setSelectedPaletteBee(
-                      selectedPaletteBee === bee.name ? null : bee.name
-                    )
-                  }
-                  className={cn(
-                    "relative p-1.5 rounded-lg border transition-all hover:scale-105",
-                    selectedPaletteBee === bee.name
-                      ? "ring-2 ring-primary border-primary"
-                      : "border-border hover:border-primary/50"
-                  )}
-                  style={{
-                    backgroundColor: `${getRarityBgColor(bee.type)}20`,
-                  }}
-                  title={bee.name}
-                >
-                  <div 
-                    className="aspect-square rounded flex items-center justify-center mb-1"
+              {filteredPalette.map((bee) => {
+                const faceUrl = getBeeFaceAsset(bee.name);
+                const isSelected = selectedPaletteBee === bee.name;
+                const showGifted = selectedBeeGifted;
+                const giftedGlow = "drop-shadow(0 0 8px rgba(255, 213, 9, 0.9)) drop-shadow(0 0 4px rgba(255, 213, 9, 0.6))";
+
+                return (
+                  <button
+                    key={bee.name}
+                    onClick={() =>
+                      setSelectedPaletteBee(isSelected ? null : bee.name)
+                    }
+                    className={cn(
+                      "relative p-1 rounded-lg border transition-all hover:scale-105",
+                      isSelected
+                        ? "ring-2 ring-primary border-primary"
+                        : "border-border hover:border-primary/50"
+                    )}
                     style={{
-                      backgroundColor: getRarityBgColor(bee.type),
+                      backgroundColor: `${getRarityBgColor(bee.type)}20`,
                     }}
+                    title={bee.name}
                   >
-                    <span 
-                      className="text-sm font-bold"
-                      style={{
-                        color: bee.type === "common" || bee.type === "epic" ? "#000" : "#fff",
-                      }}
-                    >
-                      {bee.name.charAt(0)}
-                    </span>
-                  </div>
-                  <p className="text-[9px] text-center truncate text-foreground">
-                    {bee.name.replace(" Bee", "")}
-                  </p>
-                </button>
-              ))}
+                    {/* Honeycomb hex with bee face */}
+                    <div className="flex justify-center mb-1">
+                      <svg
+                        viewBox="0 0 100 87"
+                        className="w-full"
+                        style={{
+                          filter: showGifted ? giftedGlow : undefined,
+                        }}
+                      >
+                        <polygon
+                          points="25,0 75,0 100,43.5 75,87 25,87 0,43.5"
+                          fill={getRarityBgColor(bee.type)}
+                          stroke={showGifted ? "#ffd509" : "#c9a227"}
+                          strokeWidth={showGifted ? "5" : "2.5"}
+                        />
+                        {faceUrl && (
+                          <image
+                            href={faceUrl}
+                            x="20"
+                            y="10"
+                            width="60"
+                            height="60"
+                            preserveAspectRatio="xMidYMid meet"
+                          />
+                        )}
+                        {/* Gifted star badge */}
+                        {showGifted && (
+                          <g transform="translate(80, 8)">
+                            <circle cx="0" cy="0" r="10" fill="#ffd509" stroke="#b8960a" strokeWidth="1.5" />
+                            <text x="0" y="4" textAnchor="middle" fill="#7a5c00" fontSize="12" fontWeight="bold">★</text>
+                          </g>
+                        )}
+                      </svg>
+                    </div>
+                    <p className="text-[9px] text-center truncate text-foreground">
+                      {bee.name.replace(" Bee", "")}
+                    </p>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>

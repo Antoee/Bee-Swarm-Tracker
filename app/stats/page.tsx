@@ -1,38 +1,46 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { useApp } from "@/components/app-shell";
-import { LoadingState } from "@/components/empty-state";
-import { useAccount, useAccountPayloadDetail, useAccounts, usePlanters } from "@/lib/firebase-hooks";
-import { cn, formatNumber, formatTime } from "@/lib/utils";
+import { LoadingState, EmptyState } from "@/components/empty-state";
 import {
-  AreaChart,
-  Area,
-  PieChart,
-  Pie,
-  Cell,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
+  useAccounts,
+  useAccount,
+  useAccountPayloadDetail,
+  useEquipment,
+  useAmulets,
+} from "@/lib/firebase-hooks";
+import { cn, formatNumber } from "@/lib/utils";
+import { PageWrapper, PageHeader } from "@/components/page-wrapper";
+import {
   ResponsiveContainer,
   BarChart,
   Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
 } from "recharts";
 import {
   BarChart3,
   ChevronDown,
   Check,
   Users,
+  Search,
+  Shield,
+  Shirt,
+  Footprints,
+  Backpack,
+  Wrench,
+  Wind,
+  Star,
+  Gauge,
   Zap,
-  Target,
-  Flower2,
-  TrendingUp,
-  Activity,
+  FlaskConical,
   Database,
   Skull,
   Sparkles,
+  Flower2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -42,457 +50,70 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { getBuffIconAsset, getPlanterAsset } from "@/lib/asset-paths";
+import type { Amulet, EquipmentItem } from "@/lib/types";
+import { AMULET_COLORS } from "@/lib/test-data";
+import { getEquipmentAsset, getAmuletAsset } from "@/lib/asset-paths";
 
-type UploadSample = {
-  time: string;
-  timestamp: number;
-  honeyTotal: number;
-  sessionHoney: number;
-  backpack: number;
-  honeyPerSec: number;
-};
+// ─── Types ──────────────────────────────────────────────────────────────────
 
-type ChartSample = {
-  time: string;
-  timestamp: number;
-  honeyPerSec: number;
-  backpack: number;
-  honey: number;
-};
+type IntervalType = "Hour" | "Day" | "Week" | "Month";
 
-type DistributionEntry = {
-  name: string;
-  value: number;
-  color: string;
-  time: string;
-};
-
-type BuffTrack = {
-  name: string;
-  color: string;
-  mode: "stack" | "toggle";
-  max: number;
-  value: number;
-  label: string;
-};
-
-type StackBuffDisplay = {
-  name: string;
-  color: string;
-  value: number;
-  max: number;
-};
-
-const SESSION_SAMPLE_INTERVAL_MS = 1000;
-const MAX_SESSION_POINTS = 3600;
-
-const BUFF_TRACK_DEFS = [
-  { name: "Blue Boost", color: "#3b82f6", mode: "stack", max: 10 },
-  { name: "White Boost", color: "#d1d5db", mode: "stack", max: 10 },
-  { name: "Red Boost", color: "#ef4444", mode: "stack", max: 10 },
-  { name: "Haste", color: "#f8fafc", mode: "stack", max: 10 },
-  { name: "Focus", color: "#84cc16", mode: "stack", max: 10 },
-  { name: "Bomb Combo", color: "#eab308", mode: "stack", max: 10 },
-  { name: "Balloon Aura", color: "#f59e0b", mode: "stack", max: 10 },
-  { name: "Inspire", color: "#22c55e", mode: "stack", max: 10 },
-  { name: "Reindeer Guidance", color: "#0ea5e9", mode: "stack", max: 10 },
-  { name: "Pollen Mark", color: "#d97706", mode: "toggle", max: 1 },
-  { name: "Honey Mark", color: "#eab308", mode: "toggle", max: 1 },
-  { name: "Festive Mark", color: "#dc2626", mode: "toggle", max: 1 },
-  { name: "Scorching Star", color: "#b91c1c", mode: "toggle", max: 1 },
-  { name: "Melody", color: "#f3f4f6", mode: "toggle", max: 1 },
-  { name: "Bear Morph", color: "#b45309", mode: "toggle", max: 1 },
-  { name: "Baby Love", color: "#67e8f9", mode: "toggle", max: 1 },
-  { name: "Jelly Bean Sharing", color: "#ec4899", mode: "toggle", max: 1 },
-  { name: "Guiding Star Aura", color: "#fde68a", mode: "toggle", max: 1 },
-] as const;
-
-const STACK_PANEL_DEFS = [
-  { name: "Wealth Clock", color: "#f59e0b", max: 5 },
-  { name: "Balloon Blessing", color: "#3b82f6", max: 100 },
-  { name: "Tide Power", color: "#06b6d4", max: 500 },
-  { name: "Bubble Bloat", color: "#22c55e", max: 100 },
-  { name: "Mondo Chick Blessing", color: "#fb7185", max: 25 },
-] as const;
+// ─── Main Page ──────────────────────────────────────────────────────────────
 
 export default function StatsPage() {
   return <StatsView />;
-}
-
-function getSessionStorageKey(accountId: string, sessionStartedAt?: string | null) {
-  return `hivetracker:stats-session:${accountId}:${sessionStartedAt || "unknown"}`;
-}
-
-function loadStoredSamples(accountId: string, sessionStartedAt?: string | null): UploadSample[] {
-  if (typeof window === "undefined" || !accountId) return [];
-  try {
-    const raw = window.localStorage.getItem(getSessionStorageKey(accountId, sessionStartedAt));
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveStoredSamples(accountId: string, sessionStartedAt: string | null | undefined, samples: UploadSample[]) {
-  if (typeof window === "undefined" || !accountId) return;
-  try {
-    window.localStorage.setItem(getSessionStorageKey(accountId, sessionStartedAt), JSON.stringify(samples));
-  } catch {
-    // Ignore storage failures.
-  }
-}
-
-function formatClock(seconds: number) {
-  const hours = Math.floor(seconds / 3600).toString().padStart(2, "0");
-  const minutes = Math.floor((seconds % 3600) / 60).toString().padStart(2, "0");
-  const secs = Math.floor(seconds % 60).toString().padStart(2, "0");
-  return `${hours}:${minutes}:${secs}`;
-}
-
-function formatCompactValue(value: number) {
-  if (!Number.isFinite(value) || value <= 0) return "0";
-  return formatNumber(value);
-}
-
-function getCollectibles(payload: any) {
-  return payload?.clientCache?.Totals?.Collectibles || {};
-}
-
-function getKills(payload: any) {
-  return payload?.clientCache?.Totals?.Kills || payload?.clientCache?.Kills || {};
-}
-
-function getSessionSeconds(account: any) {
-  return Number(account?.uptime || account?.sessionTime || 0);
-}
-
-function estimateDistribution(samples: ChartSample[], totalSeconds: number): DistributionEntry[] {
-  if (!samples.length || totalSeconds <= 0) {
-    return [
-      { name: "Gather", value: 0, color: "#22c55e", time: "00:00:00" },
-      { name: "Convert", value: 0, color: "#f59e0b", time: "00:00:00" },
-      { name: "Other", value: 0, color: "#64748b", time: "00:00:00" },
-    ];
-  }
-
-  let gatherSeconds = 0;
-  let convertSeconds = 0;
-  let otherSeconds = 0;
-
-  for (let i = 1; i < samples.length; i += 1) {
-    const prev = samples[i - 1];
-    const current = samples[i];
-    const delta = Math.max(1, Math.round((current.timestamp - prev.timestamp) / 1000));
-
-    if (prev.backpack >= 90) {
-      convertSeconds += delta;
-    } else if (prev.honeyPerSec > 0 || prev.backpack > 5) {
-      gatherSeconds += delta;
-    } else {
-      otherSeconds += delta;
-    }
-  }
-
-  const assigned = gatherSeconds + convertSeconds + otherSeconds;
-  if (assigned < totalSeconds) {
-    otherSeconds += totalSeconds - assigned;
-  }
-
-  const gatherPercent = Math.round((gatherSeconds / totalSeconds) * 100);
-  const convertPercent = Math.round((convertSeconds / totalSeconds) * 100);
-  const otherPercent = Math.max(0, 100 - gatherPercent - convertPercent);
-
-  return [
-    { name: "Gather", value: gatherPercent, color: "#22c55e", time: formatClock(gatherSeconds) },
-    { name: "Convert", value: convertPercent, color: "#f59e0b", time: formatClock(convertSeconds) },
-    { name: "Other", value: otherPercent, color: "#64748b", time: formatClock(otherSeconds) },
-  ];
-}
-
-function collectModifierSources(payload: any) {
-  const sources = new Map<string, number>();
-  const modifiers = payload?.clientCache?.Modifiers || {};
-
-  Object.values(modifiers).forEach((group: any) => {
-    Object.values(group || {}).forEach((entry: any) => {
-      const mods = Array.isArray(entry?.Mods) ? entry.Mods : [];
-      mods.forEach((modifier: any) => {
-        const source = String(modifier?.Src || "").trim();
-        if (!source) return;
-        const lower = source.toLowerCase();
-        const combo = Number(modifier?.Combo);
-        const stackValue = Number(modifier?.Value);
-        const existing = sources.get(lower) || 0;
-        let next = existing || 1;
-        if (Number.isFinite(combo) && combo > 0) next = Math.max(next, combo);
-        if (Number.isFinite(stackValue) && stackValue > 0 && stackValue <= 1000) next = Math.max(next, stackValue);
-        sources.set(lower, next);
-      });
-    });
-  });
-
-  return sources;
-}
-
-function getBuffTracks(payload: any): BuffTrack[] {
-  const sources = collectModifierSources(payload);
-  const modifierCache = payload?.clientCache?.ModifierCaches?.Value || {};
-  const getSourceValue = (...patterns: string[]) => {
-    for (const [source, value] of sources.entries()) {
-      if (patterns.some((pattern) => source.includes(pattern))) return Number(value || 0);
-    }
-    return 0;
-  };
-  const hasSource = (...patterns: string[]) => getSourceValue(...patterns) > 0;
-  const cap = (value: number, max: number) => Math.max(0, Math.min(max, Math.round(value)));
-
-  return BUFF_TRACK_DEFS.map((def) => {
-    let value = 0;
-    if (def.name === "Blue Boost") value = cap(getSourceValue("blue boost"), 10);
-    else if (def.name === "White Boost") value = cap(getSourceValue("white boost"), 10);
-    else if (def.name === "Red Boost") value = cap(getSourceValue("red boost"), 10);
-    else if (def.name === "Haste") value = cap(getSourceValue("haste"), 10);
-    else if (def.name === "Focus") value = cap(getSourceValue("focus"), 10);
-    else if (def.name === "Bomb Combo") value = cap(getSourceValue("bomb combo"), 10);
-    else if (def.name === "Balloon Aura") value = cap(getSourceValue("balloon aura"), 10);
-    else if (def.name === "Inspire") value = cap(getSourceValue("inspire"), 10);
-    else if (def.name === "Reindeer Guidance") value = cap(getSourceValue("reindeer guidance"), 10);
-    else if (def.name === "Pollen Mark") value = hasSource("pollen mark") ? 1 : 0;
-    else if (def.name === "Honey Mark") value = hasSource("honey mark") ? 1 : 0;
-    else if (def.name === "Festive Mark") value = hasSource("festive mark") ? 1 : 0;
-    else if (def.name === "Scorching Star") value = hasSource("scorching star") ? 1 : 0;
-    else if (def.name === "Melody") value = hasSource("melody") ? 1 : 0;
-    else if (def.name === "Bear Morph") value = hasSource("bear morph") || String(modifierCache?.Morph?._ || "").toLowerCase().includes("bear") ? 1 : 0;
-    else if (def.name === "Baby Love") value = hasSource("baby love") ? 1 : 0;
-    else if (def.name === "Jelly Bean Sharing") value = hasSource("jelly bean") ? 1 : 0;
-    else if (def.name === "Guiding Star Aura") value = hasSource("guiding star") ? 1 : 0;
-
-    return def.mode === "toggle"
-      ? { ...def, value: value > 0 ? 1 : 0, label: value > 0 ? "On" : "Off" }
-      : { ...def, value, label: `x${Math.max(0, Math.min(def.max, value))}` };
-  });
-}
-
-function getStackPanelData(payload: any): StackBuffDisplay[] {
-  const valueCache = payload?.clientCache?.ModifierCaches?.Value || {};
-  const sources = collectModifierSources(payload);
-  const collectibles = getCollectibles(payload);
-  const getSourceValue = (...patterns: string[]) => {
-    for (const [source, value] of sources.entries()) {
-      if (patterns.some((pattern) => source.includes(pattern))) return Number(value || 0);
-    }
-    return 0;
-  };
-
-  return STACK_PANEL_DEFS.map((entry) => {
-    let value = 0;
-    if (entry.name === "Wealth Clock") {
-      const uses = Number(payload?.clientCache?.ToyUses?.["Wealth Clock"] || 0);
-      value = Math.max(0, Math.min(entry.max, uses > 0 ? uses % 6 : 0));
-    } else if (entry.name === "Balloon Blessing") {
-      value = Math.max(0, Math.min(entry.max, Math.round(Number(valueCache?.BalloonBlessing?._ || getSourceValue("balloon blessing") || 0))));
-    } else if (entry.name === "Tide Power") {
-      value = Math.max(0, Math.min(entry.max, Math.round(Number(valueCache?.TidePower?._ || getSourceValue("tide power") || 0))));
-    } else if (entry.name === "Bubble Bloat") {
-      value = Math.max(0, Math.min(entry.max, Math.round(Number(valueCache?.BubbleBloat?._ || getSourceValue("bubble bloat") || 0))));
-    } else if (entry.name === "Mondo Chick Blessing") {
-      value = Math.max(0, Math.min(entry.max, Math.round(Number(getSourceValue("mondo chick blessing") || collectibles["Mondo Chick Blessing"] || 0))));
-    }
-    return { ...entry, value };
-  });
-}
-
-function buildLiveSamples(uploadSamples: UploadSample[], now: number, isOnline: boolean): ChartSample[] {
-  if (!uploadSamples.length) return [];
-
-  const base = uploadSamples.map((sample) => ({
-    time: sample.time,
-    timestamp: sample.timestamp,
-    honeyPerSec: sample.honeyPerSec,
-    backpack: sample.backpack,
-    honey: sample.sessionHoney,
-  }));
-
-  if (!isOnline) return base.slice(-MAX_SESSION_POINTS);
-
-  const last = uploadSamples[uploadSamples.length - 1];
-  const previous = uploadSamples.length > 1 ? uploadSamples[uploadSamples.length - 2] : null;
-  const inferredRate = previous
-    ? Math.max(0, (last.sessionHoney - previous.sessionHoney) / Math.max(1, Math.round((last.timestamp - previous.timestamp) / 1000)))
-    : Math.max(0, last.honeyPerSec);
-
-  let cursor = last.timestamp + SESSION_SAMPLE_INTERVAL_MS;
-  while (cursor <= now) {
-    const elapsedSeconds = Math.max(0, Math.round((cursor - last.timestamp) / 1000));
-    base.push({
-      time: new Date(cursor).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }),
-      timestamp: cursor,
-      honeyPerSec: inferredRate,
-      backpack: last.backpack,
-      honey: last.sessionHoney + (inferredRate * elapsedSeconds),
-    });
-    cursor += SESSION_SAMPLE_INTERVAL_MS;
-  }
-
-  return base.slice(-MAX_SESSION_POINTS);
 }
 
 function StatsView() {
   const { selectedAccountId, setSelectedAccountId } = useApp();
   const { accounts, loading: accountsLoading } = useAccounts();
   const { account, loading: accountLoading } = useAccount(selectedAccountId || "");
-  const { detail, payload } = useAccountPayloadDetail(selectedAccountId || "");
-  const { planters } = usePlanters(selectedAccountId || "");
+  const { payload } = useAccountPayloadDetail(selectedAccountId || "");
+  const { amulets, loading: amuletsLoading } = useAmulets(selectedAccountId || "");
+  const { equipment, loading: equipmentLoading } = useEquipment(selectedAccountId || "");
+
   const [accountDialogOpen, setAccountDialogOpen] = useState(false);
-  const [uploadSamples, setUploadSamples] = useState<UploadSample[]>([]);
-  const [now, setNow] = useState(Date.now());
+  const [searchQuery, setSearchQuery] = useState("");
 
   const selectedAccount = accounts.find((a) => a.id === selectedAccountId);
-  const sessionStartedAt = detail?.summary?.sessionStartedAt || null;
-  const loading = accountsLoading || accountLoading;
+  const loading = accountsLoading || accountLoading || amuletsLoading || equipmentLoading;
 
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
-    if (!selectedAccountId) {
-      setUploadSamples([]);
-      return;
-    }
-    setUploadSamples(loadStoredSamples(selectedAccountId, sessionStartedAt));
-  }, [selectedAccountId, sessionStartedAt]);
-
-  useEffect(() => {
-    if (!selectedAccountId || !account) return;
-
-    const currentHoney = Number(payload?.coreStats?.Honey || account.honey || 0);
-    const capacity = Number(payload?.coreStats?.Capacity || 0);
-    const pollen = Number(payload?.coreStats?.Pollen || 0);
-    const backpackPercent = capacity > 0 ? Math.max(0, Math.min(100, (pollen / capacity) * 100)) : 0;
-    const sample: UploadSample = {
-      time: new Date(now).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }),
-      timestamp: now,
-      honeyTotal: currentHoney,
-      sessionHoney: Number(account.sessionHoney || 0),
-      backpack: Math.round(backpackPercent),
-      honeyPerSec: Math.max(0, Number(account.honeyPerHour || 0) / 3600),
-    };
-
-    setUploadSamples((current) => {
-      const last = current[current.length - 1];
-      if (last && Math.abs(last.honeyTotal - sample.honeyTotal) < 1 && Math.abs(last.backpack - sample.backpack) < 1 && (now - last.timestamp) < 5000) {
-        return current;
-      }
-      if (last && Math.abs(last.honeyTotal - sample.honeyTotal) < 1 && Math.abs(last.sessionHoney - sample.sessionHoney) < 1 && (now - last.timestamp) < 25000) {
-        return current;
-      }
-      const next = [...current, sample].slice(-MAX_SESSION_POINTS);
-      saveStoredSamples(selectedAccountId, sessionStartedAt, next);
-      return next;
-    });
-  }, [selectedAccountId, sessionStartedAt, account?.honey, account?.sessionHoney, account?.honeyPerHour, payload?.coreStats?.Honey, payload?.coreStats?.Pollen, payload?.coreStats?.Capacity, now]);
-
-  const chartSamples = useMemo(() => buildLiveSamples(uploadSamples, now, !!account?.isOnline), [uploadSamples, now, account?.isOnline]);
-  const lastHourSamples = useMemo(() => chartSamples.filter((sample) => (now - sample.timestamp) <= 60 * 60 * 1000), [chartSamples, now]);
-  const sessionSamples = chartSamples;
-
-  const lastHourTrend = useMemo(() => {
-    if (!lastHourSamples.length) return [];
-    const first = lastHourSamples[0].honey;
-    return lastHourSamples.map((sample) => ({ time: sample.time, honey: Math.max(0, sample.honey - first) }));
-  }, [lastHourSamples]);
-
-  const sessionTrend = useMemo(() => sessionSamples.map((sample) => ({ time: sample.time, honey: Math.max(0, sample.honey) })), [sessionSamples]);
-
-  const currentHoney = Number(payload?.coreStats?.Honey || account?.honey || 0);
-  const sessionHoney = Number(account?.sessionHoney || 0);
-  const sessionTime = getSessionSeconds(account);
-  const lastHourHoney = useMemo(() => {
-    if (!lastHourSamples.length) return 0;
-    return Math.max(0, lastHourSamples[lastHourSamples.length - 1].honey - lastHourSamples[0].honey);
-  }, [lastHourSamples]);
-  const lastHourDuration = useMemo(() => {
-    if (lastHourSamples.length < 2) return 0;
-    return Math.max(1, Math.round((lastHourSamples[lastHourSamples.length - 1].timestamp - lastHourSamples[0].timestamp) / 1000));
-  }, [lastHourSamples]);
-
-  const hourlyAverage = lastHourDuration > 0
-    ? Math.round(lastHourHoney / (lastHourDuration / 3600))
-    : Number(account?.honeyPerHour || 0);
-
-  const sessionStats = {
-    currentHoney: currentHoney > 0 ? formatCompactValue(currentHoney) : "No data",
-    sessionHoney: sessionHoney > 0 ? formatCompactValue(sessionHoney) : "No data",
-    sessionTime: sessionTime > 0 ? formatTime(sessionTime) : "No data",
-    honeyEarned: lastHourHoney > 0 ? formatCompactValue(lastHourHoney) : "No data",
-    hourlyAverage: hourlyAverage > 0 ? formatCompactValue(hourlyAverage) : "No data",
-  };
-
-  const lastHourDistribution = useMemo(() => estimateDistribution(lastHourSamples, lastHourDuration || Math.min(3600, sessionTime)), [lastHourSamples, lastHourDuration, sessionTime]);
-  const sessionDistribution = useMemo(() => estimateDistribution(sessionSamples, sessionTime), [sessionSamples, sessionTime]);
-  const buffTracks = useMemo(() => getBuffTracks(payload), [payload]);
-  const stackPanelData = useMemo(() => getStackPanelData(payload), [payload]);
-
-  const nectarProgress = useMemo(() => {
-    const order = [
-      { type: "comforting", name: "COM", color: "#f59e0b" },
-      { type: "motivating", name: "MOT", color: "#ef4444" },
-      { type: "satisfying", name: "SAT", color: "#3b82f6" },
-      { type: "refreshing", name: "REF", color: "#06b6d4" },
-      { type: "invigorating", name: "INV", color: "#22c55e" },
-    ] as const;
-    return order.map((entry) => {
-      const active = (account?.nectars || []).find((nectar) => nectar.type === entry.type);
-      const leftPercent = active && active.totalTime > 0 ? Math.round((active.timeRemaining / active.totalTime) * 100) : 0;
-      return { ...entry, percent: leftPercent };
-    });
-  }, [account?.nectars]);
-
-  const statRows = useMemo(() => {
-    const kills = getKills(payload);
-    const collectibles = getCollectibles(payload);
-    const bossNames = ["King Beetle", "Tunnel Bear", "Mondo Chick", "Coconut Crab", "Stump Snail", "Commando Chick"];
-    const excludedBugNames = new Set([...bossNames, "Vicious Bee", "Gifted Vicious Bee", "Windy Bee"]);
-    const totalBossKills = bossNames.reduce((sum, key) => sum + Number(kills[key] || 0), 0);
-    const totalWindyKills = Number(kills["Windy Bee"] || 0);
-    const totalViciousKills = Number(kills["Vicious Bee"] || 0) + Number(kills["Gifted Vicious Bee"] || 0);
-    const totalBugKills = Object.entries(kills).reduce((sum, [key, value]) => excludedBugNames.has(key) ? sum : sum + Number(value || 0), 0);
-    const questsDone = Array.isArray(payload?.clientCache?.Quests?.Completed) ? payload.clientCache.Quests.Completed.length : 0;
-    const disconnects = Number(payload?.clientCache?.Sessions || 0) > 0 ? Math.max(0, Number(payload.clientCache.Sessions) - 1) : 0;
-    const totalPlanters = Number(payload?.clientCache?.Totals?.PlanterDataCreated || payload?.clientCache?.Totals?.Planter || 0);
-    const collectedTickets = Number(collectibles?.Ticket || payload?.clientCache?.Eggs?.Ticket || 0);
-
-    return [
-      { name: "Quests Done", value: questsDone },
-      { name: "Total Boss Kills", value: totalBossKills },
-      { name: "Total Windy Kills", value: totalWindyKills },
-      { name: "Total Planters", value: totalPlanters },
-      { name: "Total Bug Kills", value: totalBugKills },
-      { name: "Disconnects", value: disconnects },
-      { name: "Total Vicious Kills", value: totalViciousKills },
-      { name: "Collected Tickets", value: collectedTickets },
-    ];
-  }, [payload]);
+  // Filter amulets by search
+  const filteredAmulets = (amulets || []).filter((amulet) =>
+    amulet.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   if (!selectedAccountId) {
     return (
-      <motion.div className="space-y-6" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+      <motion.div
+        className="space-y-6"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+      >
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Stats &amp; Graphs</h1>
-          <p className="text-muted-foreground mt-1">View detailed statistics and performance graphs</p>
+          <h1 className="text-2xl font-bold text-foreground">Stats</h1>
+          <p className="text-muted-foreground mt-1">
+            View equipment, amulets, and lifetime data
+          </p>
         </div>
         <div className="flex flex-col items-center justify-center py-16 px-4">
           <div className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-4">
             <BarChart3 className="h-8 w-8 text-primary" />
           </div>
-          <h3 className="text-xl font-bold text-foreground mb-2">Select an Account</h3>
-          <p className="text-muted-foreground text-center mb-6 max-w-md">Choose an account to view detailed statistics and graphs</p>
-          <AccountDialog open={accountDialogOpen} onOpenChange={setAccountDialogOpen} accounts={accounts} selectedAccountId={selectedAccountId} onSelect={setSelectedAccountId} />
+          <h3 className="text-xl font-bold text-foreground mb-2">
+            Select an Account
+          </h3>
+          <p className="text-muted-foreground text-center mb-6 max-w-md">
+            Choose an account to view equipment and lifetime data
+          </p>
+          <AccountDialog
+            open={accountDialogOpen}
+            onOpenChange={setAccountDialogOpen}
+            accounts={accounts}
+            selectedAccountId={selectedAccountId}
+            onSelect={setSelectedAccountId}
+          />
         </div>
       </motion.div>
     );
@@ -503,296 +124,361 @@ function StatsView() {
   }
 
   return (
-    <motion.div className="space-y-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
-      <motion.div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4" initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+    <motion.div
+      className="space-y-6"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.5 }}
+    >
+      {/* Header with Account Selector */}
+      <motion.div
+        className="flex flex-col md:flex-row md:items-center md:justify-between gap-4"
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+      >
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Stats &amp; Graphs</h1>
-          <p className="text-muted-foreground mt-1">Viewing stats for <span className="text-foreground font-medium">{selectedAccount?.name}</span></p>
+          <h1 className="text-2xl font-bold text-foreground">Stats</h1>
+          <p className="text-muted-foreground mt-1">
+            Viewing stats for{" "}
+            <span className="text-foreground font-medium">
+              {selectedAccount?.name}
+            </span>
+          </p>
         </div>
-        <AccountDialog open={accountDialogOpen} onOpenChange={setAccountDialogOpen} accounts={accounts} selectedAccountId={selectedAccountId} triggerLabel={selectedAccount?.name || "Select Account"} onSelect={setSelectedAccountId} />
+        <AccountDialog
+          open={accountDialogOpen}
+          onOpenChange={setAccountDialogOpen}
+          accounts={accounts}
+          selectedAccountId={selectedAccountId}
+          triggerLabel={selectedAccount?.name || "Select Account"}
+          onSelect={setSelectedAccountId}
+        />
       </motion.div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-6">
-          <ChartCard title="HONEY/SEC" icon={<TrendingUp className="h-5 w-5 text-primary" />}>
-            <ChartArea data={lastHourSamples} dataKey="honeyPerSec" gradientId="honeyGradient" stroke="#98fb70" />
-          </ChartCard>
-          <ChartCard title="BACKPACK" icon={<Activity className="h-5 w-5 text-primary" />}>
-            <ChartArea data={lastHourSamples} dataKey="backpack" gradientId="backpackGradient" stroke="#22c55e" domain={[0, 100]} />
-          </ChartCard>
-          <BuffUptimeCard buffTracks={buffTracks} />
-        </div>
+      {/* ─── Equipment Section ─────────────────────────────────────────── */}
 
-        <div className="space-y-6">
-          <SummaryCard title="LAST HOUR" primaryLabel="Honey Earned" primaryValue={sessionStats.honeyEarned} secondaryLabel="Hourly Average" secondaryValue={sessionStats.hourlyAverage} distribution={lastHourDistribution} trend={lastHourTrend} trendColor="#98fb70" />
-          <SessionCard sessionStats={sessionStats} distribution={sessionDistribution} trend={sessionTrend} />
-          <BuffsPanel stackPanelData={stackPanelData} nectarProgress={nectarProgress} />
-          <PlantersCard planters={planters} />
-          <StatsCard rows={statRows} />
+      {/* Currently Equipped Gear */}
+      <div className="animate-in fade-in slide-in-from-bottom duration-500 delay-100">
+        <h2 className="text-lg font-bold text-foreground mb-4">
+          Currently Equipped
+        </h2>
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4">
+          <EquipmentSlot label="Mask" slot="mask" icon={Shield} item={equipment?.mask} />
+          <EquipmentSlot label="Belt" slot="belt" icon={Shirt} item={equipment?.belt} />
+          <EquipmentSlot label="Left Guard" slot="leftGuard" icon={Shield} item={equipment?.leftGuard} />
+          <EquipmentSlot label="Right Guard" slot="rightGuard" icon={Shield} item={equipment?.rightGuard} />
+          <EquipmentSlot label="Boots" slot="boots" icon={Footprints} item={equipment?.boots} />
+          <EquipmentSlot label="Bag" slot="bag" icon={Backpack} item={equipment?.bag} />
+          <EquipmentSlot label="Tool" slot="tool" icon={Wrench} item={equipment?.tool} />
+          <EquipmentSlot label="Glider" slot="glider" icon={Wind} item={equipment?.glider} />
         </div>
       </div>
 
-      <HistoricalStatsSection payload={payload} />
-    </motion.div>
-  );
-}
+      {/* Amulets */}
+      <div className="animate-in fade-in slide-in-from-bottom duration-500 delay-200">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-lg font-bold text-foreground">Amulets</h2>
+          <div className="relative w-64">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <input
+              type="text"
+              placeholder="Search amulets..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full h-9 pl-9 pr-4 rounded-lg bg-muted border border-border text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
+            />
+          </div>
+        </div>
 
-function ChartCard({ title, icon, children }: { title: string; icon: ReactNode; children: ReactNode }) {
-  return (
-    <motion.div className="p-4 rounded-xl bg-card border border-border" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-      <div className="flex items-center gap-2 mb-4">{icon}<h2 className="font-bold text-foreground">{title}</h2></div>
-      <div className="h-64">{children}</div>
-    </motion.div>
-  );
-}
-
-function ChartArea({ data, dataKey, gradientId, stroke, domain }: { data: any[]; dataKey: string; gradientId: string; stroke: string; domain?: [number, number] }) {
-  return (
-    <ResponsiveContainer width="100%" height="100%">
-      <AreaChart data={data}>
-        <defs>
-          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor={stroke} stopOpacity={0.45} />
-            <stop offset="95%" stopColor={stroke} stopOpacity={0} />
-          </linearGradient>
-        </defs>
-        <CartesianGrid strokeDasharray="3 3" stroke="#333" />
-        <XAxis dataKey="time" stroke="#666" fontSize={10} />
-        <YAxis stroke="#666" fontSize={10} domain={domain} />
-        <Tooltip contentStyle={{ backgroundColor: "#1a1a1a", border: "1px solid #333" }} labelStyle={{ color: "#fff" }} />
-        <Area type="monotone" dataKey={dataKey} stroke={stroke} fill={`url(#${gradientId})`} strokeWidth={2} />
-      </AreaChart>
-    </ResponsiveContainer>
-  );
-}
-
-function BuffUptimeCard({ buffTracks }: { buffTracks: BuffTrack[] }) {
-  return (
-    <motion.div className="p-4 rounded-xl bg-card border border-border" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-      <div className="flex items-center gap-2 mb-4"><Zap className="h-5 w-5 text-primary" /><h2 className="font-bold text-foreground">BUFF UPTIME</h2></div>
-      <div className="space-y-3">
-        {buffTracks.map((buff, index) => (
-          <motion.div key={buff.name} className="flex items-center gap-3" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3, delay: index * 0.03 }}>
-            <div className="flex items-center gap-2 w-36 shrink-0">
-              {getBuffIconAsset(buff.name) ? (
-                <img src={getBuffIconAsset(buff.name)!} alt={buff.name} className="h-5 w-5 object-contain shrink-0" />
-              ) : (
-                <div className="h-5 w-5 rounded shrink-0" style={{ backgroundColor: `${buff.color}30` }} />
-              )}
-              <span className="text-sm text-muted-foreground truncate">{buff.name}</span>
-            </div>
-            <div className="flex-1 h-5 rounded bg-muted overflow-hidden">
-              <motion.div className="h-full rounded" style={{ backgroundColor: buff.color }} initial={{ width: 0 }} animate={{ width: `${buff.mode === "toggle" ? (buff.value ? 100 : 0) : ((buff.value / buff.max) * 100)}%` }} transition={{ duration: 0.4 }} />
-            </div>
-            <span className="text-xs font-medium text-foreground w-14 text-right">{buff.label}</span>
-          </motion.div>
-        ))}
+        {filteredAmulets.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filteredAmulets.map((amulet, index) => (
+              <div
+                key={amulet.id}
+                className="animate-in fade-in slide-in-from-bottom duration-300"
+                style={{ animationDelay: `${index * 50}ms` }}
+              >
+                <AmuletCard amulet={amulet} />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            icon={Shield}
+            title="No Amulets Found"
+            description={
+              searchQuery
+                ? "Try adjusting your search"
+                : "Amulets will appear here"
+            }
+          />
+        )}
       </div>
+
+      {/* Active Stat Bonuses */}
+      <ActiveBonusesSection payload={payload} />
+
+      {/* ─── Lifetime Data Section ─────────────────────────────────────── */}
+      <LifetimeDataSection payload={payload} />
     </motion.div>
   );
 }
 
-function SummaryCard({
-  title,
-  primaryLabel,
-  primaryValue,
-  secondaryLabel,
-  secondaryValue,
-  distribution,
-  trend,
-  trendColor,
+// ─── Equipment Slot ─────────────────────────────────────────────────────────
+
+function EquipmentSlot({
+  label,
+  slot,
+  icon: Icon,
+  item,
 }: {
-  title: string;
-  primaryLabel: string;
-  primaryValue: string;
-  secondaryLabel: string;
-  secondaryValue: string;
-  distribution: DistributionEntry[];
-  trend: Array<{ time: string; honey: number }>;
-  trendColor: string;
+  label: string;
+  slot: string;
+  icon: React.ComponentType<{ className?: string }>;
+  item?: EquipmentItem;
 }) {
+  const imageSrc = item ? getEquipmentAsset(slot, item.name) : null;
+
   return (
-    <motion.div className="p-4 rounded-xl bg-card border border-border" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5 }}>
-      <h3 className="font-bold text-foreground text-center mb-4">{title}</h3>
-      <div className="space-y-2 mb-4">
-        <div className="flex justify-between text-sm"><span className="text-muted-foreground">{primaryLabel}</span><span className="text-red-400 font-medium">{primaryValue}</span></div>
-        <div className="flex justify-between text-sm"><span className="text-muted-foreground">{secondaryLabel}</span><span className="text-emerald-400 font-medium">{secondaryValue}</span></div>
-      </div>
-      <div className="flex items-center gap-4 mb-4">
-        <div className="h-24 w-24">
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie data={distribution} cx="50%" cy="50%" innerRadius={25} outerRadius={40} paddingAngle={2} dataKey="value">
-                {distribution.map((entry, index) => <Cell key={`${title}-${index}`} fill={entry.color} />)}
-              </Pie>
-            </PieChart>
-          </ResponsiveContainer>
+    <div
+      className={cn(
+        "p-4 rounded-xl border transition-all duration-200 hover:scale-[1.02]",
+        item
+          ? "bg-card border-border"
+          : "bg-muted/30 border-dashed border-border"
+      )}
+    >
+      <div className="flex flex-col items-center text-center gap-2">
+        <div
+          className={cn(
+            "h-14 w-14 rounded-lg flex items-center justify-center overflow-hidden",
+            item ? "bg-muted/70" : "bg-muted"
+          )}
+        >
+          {imageSrc ? (
+            <img
+              src={imageSrc}
+              alt={item?.name || label}
+              className="h-11 w-11 object-contain drop-shadow-md"
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+                e.currentTarget.nextElementSibling?.classList.remove("hidden");
+              }}
+            />
+          ) : null}
+          <Icon
+            className={cn(
+              "h-6 w-6",
+              imageSrc ? "hidden" : "",
+              item ? "text-foreground" : "text-muted-foreground"
+            )}
+          />
         </div>
-        <div className="flex-1 space-y-1">
-          {distribution.map((item) => (
-            <div key={`${title}-${item.name}`} className="flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2"><div className="h-2 w-2 rounded-full" style={{ backgroundColor: item.color }} /><span className="text-muted-foreground">{item.name}</span></div>
-              <div className="flex items-center gap-2"><span className="text-foreground">{item.time}</span><span className="text-muted-foreground">{item.value}%</span></div>
-            </div>
-          ))}
+        <div>
+          <p className="text-xs text-muted-foreground">{label}</p>
+          {item ? (
+            <p className="text-sm font-medium text-foreground truncate max-w-full">
+              {item.name}
+            </p>
+          ) : (
+            <p className="text-sm text-muted-foreground">Empty</p>
+          )}
         </div>
       </div>
-      <div className="h-24">
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={trend}>
-            <defs>
-              <linearGradient id={`${title}-trend`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor={trendColor} stopOpacity={0.4} />
-                <stop offset="95%" stopColor={trendColor} stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <XAxis dataKey="time" stroke="#666" fontSize={8} tickLine={false} axisLine={false} />
-            <YAxis stroke="#666" fontSize={8} tickLine={false} axisLine={false} width={30} />
-            <Tooltip contentStyle={{ backgroundColor: "#1a1a1a", border: "1px solid #333", fontSize: 10 }} labelStyle={{ color: "#fff" }} />
-            <Area type="monotone" dataKey="honey" stroke={trendColor} fill={`url(#${title}-trend)`} strokeWidth={2} />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
-    </motion.div>
+    </div>
   );
 }
 
-function SessionCard({
-  sessionStats,
-  distribution,
-  trend,
-}: {
-  sessionStats: { currentHoney: string; sessionHoney: string; sessionTime: string };
-  distribution: DistributionEntry[];
-  trend: Array<{ time: string; honey: number }>;
-}) {
+// ─── Active Bonuses ─────────────────────────────────────────────────────────
+
+function getModifierCacheValue(payload: any) {
   return (
-    <motion.div className="p-4 rounded-xl bg-card border border-border" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5 }}>
-      <h3 className="font-bold text-foreground text-center mb-4">SESSION</h3>
-      <div className="space-y-2 mb-4">
-        <div className="flex justify-between text-sm"><span className="text-muted-foreground">Current Honey</span><span className="text-foreground font-medium">{sessionStats.currentHoney}</span></div>
-        <div className="flex justify-between text-sm"><span className="text-muted-foreground">Session Honey</span><span className="text-foreground font-medium">{sessionStats.sessionHoney}</span></div>
-        <div className="flex justify-between text-sm"><span className="text-muted-foreground">Session Time</span><span className="text-foreground font-medium">{sessionStats.sessionTime}</span></div>
-      </div>
-      <div className="flex items-center gap-4 mb-4">
-        <div className="h-24 w-24">
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie data={distribution} cx="50%" cy="50%" innerRadius={25} outerRadius={40} paddingAngle={2} dataKey="value">
-                {distribution.map((entry, index) => <Cell key={`session-card-${index}`} fill={entry.color} />)}
-              </Pie>
-            </PieChart>
-          </ResponsiveContainer>
-        </div>
-        <div className="flex-1 space-y-1">
-          {distribution.map((item) => (
-            <div key={`session-card-${item.name}`} className="flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2"><div className="h-2 w-2 rounded-full" style={{ backgroundColor: item.color }} /><span className="text-muted-foreground">{item.name}</span></div>
-              <div className="flex items-center gap-2"><span className="text-foreground">{item.time}</span><span className="text-muted-foreground">{item.value}%</span></div>
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="h-24">
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={trend}>
-            <defs>
-              <linearGradient id="session-card-trend" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.4} />
-                <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <XAxis dataKey="time" stroke="#666" fontSize={8} tickLine={false} axisLine={false} />
-            <YAxis stroke="#666" fontSize={8} tickLine={false} axisLine={false} width={30} />
-            <Tooltip contentStyle={{ backgroundColor: "#1a1a1a", border: "1px solid #333", fontSize: 10 }} labelStyle={{ color: "#fff" }} />
-            <Area type="monotone" dataKey="honey" stroke="#3b82f6" fill="url(#session-card-trend)" strokeWidth={2} />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
-    </motion.div>
+    payload?.stats?.cache?.value?.ModifierCaches?.Value ||
+    payload?.clientCache?.ModifierCaches?.Value ||
+    {}
   );
 }
 
-function BuffsPanel({ stackPanelData, nectarProgress }: { stackPanelData: StackBuffDisplay[]; nectarProgress: Array<{ name: string; color: string; percent: number }> }) {
+function ActiveBonusesSection({ payload }: { payload: any }) {
+  const modCache = getModifierCacheValue(payload);
+
+  const coreStats = [
+    { label: "Base Production Rate", value: `${Number(modCache.BaseProductionRate?._ || 0).toFixed(2)}x`, color: "#f59e0b" },
+    { label: "Critical Chance", value: `${(Number(modCache.CriticalChance?._ || 0) * 100).toFixed(1)}%`, color: "#ef4444" },
+    { label: "Container Space", value: formatNumber(Number(modCache.ContainerSpace?._ || 0)), color: "#3b82f6" },
+    { label: "Conversion Rate", value: `${Number(modCache.ConversionAtHive?._ || 0).toFixed(2)}x`, color: "#22c55e" },
+    { label: "Critical Power", value: `${Number(modCache.CriticalPower?._ || 0).toFixed(2)}x`, color: "#f97316" },
+    { label: "Bee Ability Rate", value: `${Number(modCache.BeeAbilityRate?._ || 0).toFixed(2)}x`, color: "#a855f7" },
+    { label: "Luck", value: `${Number(modCache.Luck?._ || 0).toFixed(2)}x`, color: "#06b6d4" },
+    { label: "Movespeed", value: `${Number(modCache.PlayerMovespeed?._ || 0).toFixed(1)}`, color: "#84cc16" },
+    { label: "Jump Power", value: `${Number(modCache.JumpPower?._ || 0).toFixed(0)}`, color: "#64748b" },
+    { label: "Bee Attack", value: `${Number(modCache.BeeAttackMultiplier?._ || 0).toFixed(2)}x`, color: "#dc2626" },
+    { label: "Tabby Power", value: `${Number(modCache.TabbyPower?._ || 0).toFixed(2)}x`, color: "#f59e0b" },
+    { label: "Max Bee Energy", value: formatNumber(Number(modCache.MaxBeeEnergy?._ || 0)), color: "#eab308" },
+  ];
+
+  const pollenBonuses = modCache.PollenBonus || {};
+  const pollenEntries = Object.entries(pollenBonuses)
+    .map(([name, val]: [string, any]) => ({
+      name,
+      value: Number(val?._ || 0),
+    }))
+    .filter((e) => e.value > 0)
+    .sort((a, b) => b.value - a.value);
+
+  const hasData = coreStats.some((s) => parseFloat(s.value) > 0);
+
+  if (!hasData) return null;
+
   return (
-    <motion.div className="p-4 rounded-xl bg-card border border-border" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5 }}>
-      <h3 className="font-bold text-foreground text-center mb-4">BUFFS</h3>
-      <div className="grid grid-cols-5 gap-2 mb-4">
-        {stackPanelData.map((entry) => (
-          <div key={entry.name} className="rounded-xl border border-border bg-muted/40 p-2 text-center">
-            <div className="h-10 w-10 rounded-full mx-auto mb-2 border-2 flex items-center justify-center overflow-hidden" style={{ borderColor: entry.color, color: entry.color }}>
-              {getBuffIconAsset(entry.name) ? (
-                <img src={getBuffIconAsset(entry.name)!} alt={entry.name} className="h-7 w-7 object-contain" />
-              ) : (
-                <span className="text-xs font-bold">{entry.value}</span>
-              )}
-            </div>
-            <div className="text-[10px] font-bold mb-0.5" style={{ color: entry.color }}>{entry.value}</div>
-            <div className="text-[10px] text-muted-foreground leading-tight">{entry.name}</div>
+    <div className="animate-in fade-in slide-in-from-bottom duration-500 delay-300">
+      <div className="flex items-center gap-2 mb-4">
+        <Gauge className="h-5 w-5 text-primary" />
+        <h2 className="text-lg font-bold text-foreground">
+          Active Stat Bonuses
+        </h2>
+      </div>
+
+      {/* Core Stats Grid */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 mb-6">
+        {coreStats.map((stat) => (
+          <div
+            key={stat.label}
+            className="p-3 rounded-xl bg-card border border-border hover:scale-[1.02] transition-all duration-200"
+          >
+            <p className="text-[10px] text-muted-foreground mb-1 leading-tight">
+              {stat.label}
+            </p>
+            <p
+              className="text-base font-bold truncate"
+              style={{ color: stat.color }}
+            >
+              {stat.value}
+            </p>
           </div>
         ))}
       </div>
-      <div className="grid grid-cols-5 gap-2">
-        {nectarProgress.map((nectar, index) => (
-          <motion.div key={nectar.name} className="flex flex-col items-center" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.3, delay: index * 0.05 }}>
-            <div className="relative h-12 w-12 mb-1">
-              <svg className="h-12 w-12 -rotate-90" viewBox="0 0 36 36">
-                <circle cx="18" cy="18" r="15" fill="none" stroke="#333" strokeWidth="3" />
-                <motion.circle cx="18" cy="18" r="15" fill="none" stroke={nectar.color} strokeWidth="3" strokeLinecap="round" strokeDasharray={`${nectar.percent}, 100`} initial={{ strokeDasharray: "0, 100" }} animate={{ strokeDasharray: `${nectar.percent}, 100` }} transition={{ duration: 0.8 }} />
-              </svg>
-              <span className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-foreground">{nectar.percent}%</span>
-            </div>
-            <span className="text-[10px] text-muted-foreground">{nectar.name}</span>
-          </motion.div>
-        ))}
-      </div>
-    </motion.div>
+
+      {/* Pollen Bonuses */}
+      {pollenEntries.length > 0 && (
+        <div>
+          <div className="flex items-center gap-2 mb-3">
+            <FlaskConical className="h-4 w-4 text-primary" />
+            <h3 className="text-sm font-bold text-foreground">
+              Pollen Bonuses
+            </h3>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2">
+            {pollenEntries.map((entry) => {
+              const isMultiplier = entry.value > 10;
+              const displayVal = isMultiplier
+                ? `${entry.value.toFixed(2)}x`
+                : `+${(entry.value * 100).toFixed(1)}%`;
+              const color = entry.name.toLowerCase().includes("blue")
+                ? "#3b82f6"
+                : entry.name.toLowerCase().includes("red")
+                ? "#ef4444"
+                : entry.name.toLowerCase().includes("white")
+                ? "#d1d5db"
+                : "#f59e0b";
+              return (
+                <div
+                  key={entry.name}
+                  className="p-2.5 rounded-lg bg-card border border-border hover:scale-[1.02] transition-all duration-200"
+                >
+                  <p className="text-[10px] text-muted-foreground truncate mb-0.5">
+                    {entry.name}
+                  </p>
+                  <p className="text-sm font-bold" style={{ color }}>
+                    {displayVal}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
-function PlantersCard({ planters }: { planters: Array<{ id: string; field?: string; name: string; timeRemaining: number }> }) {
+// ─── Amulet Card ────────────────────────────────────────────────────────────
+
+function AmuletCard({ amulet }: { amulet: Amulet }) {
+  const color = AMULET_COLORS[amulet.type] || "#ffd700";
+  const amuletImage = getAmuletAsset(amulet.type);
+
   return (
-    <motion.div className="p-4 rounded-xl bg-card border border-border" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5 }}>
-      <div className="flex items-center justify-center gap-2 mb-4"><Flower2 className="h-4 w-4 text-primary" /><h3 className="font-bold text-foreground">PLANTERS</h3></div>
-      <div className="grid grid-cols-3 gap-2">
-        {planters.slice(0, 3).map((planter, index) => {
-          const planterImg = getPlanterAsset(planter.name);
-          return (
-            <motion.div key={planter.id} className="flex flex-col items-center p-2 rounded-lg bg-muted/50" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: index * 0.05 }}>
-              {planterImg ? (
-                <img src={planterImg} alt={planter.name} className="h-8 w-8 object-contain mb-1" />
-              ) : (
-                <Flower2 className="h-6 w-6 text-primary mb-1" />
-              )}
-              <span className="text-[10px] font-medium text-foreground truncate w-full text-center">{planter.field || planter.name}</span>
-              <span className="text-[10px] text-muted-foreground">{formatTime(planter.timeRemaining)}</span>
-            </motion.div>
-          );
-        })}
+    <div
+      className="group rounded-xl border p-4 transition-all duration-200 hover:scale-[1.02]"
+      style={{
+        background: `linear-gradient(135deg, ${color}10 0%, transparent 100%)`,
+        borderColor: `${color}30`,
+      }}
+    >
+      <div className="flex items-start gap-3">
+        {/* Amulet Icon */}
+        <div
+          className="h-14 w-14 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-110 overflow-hidden"
+          style={{
+            backgroundColor: `${color}20`,
+            border: `1px solid ${color}40`,
+          }}
+        >
+          {amuletImage ? (
+            <img
+              src={amuletImage}
+              alt={amulet.name}
+              className="h-10 w-10 object-contain drop-shadow-md"
+            />
+          ) : (
+            <Shield className="h-7 w-7" style={{ color }} />
+          )}
+        </div>
+
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2">
+            <h3 className="font-bold text-foreground truncate">
+              {amulet.name}
+            </h3>
+            <Star className="h-4 w-4 shrink-0" style={{ color }} />
+          </div>
+          <p className="text-xs text-muted-foreground capitalize mb-3">
+            {amulet.type.replace("_", " ")} Amulet
+          </p>
+
+          {/* Stats */}
+          <div className="space-y-1.5">
+            {amulet.stats.map((stat, i) => {
+              const isPositive = stat.isPositive ?? stat.value >= 0;
+              return (
+                <div
+                  key={i}
+                  className="flex items-center justify-between text-sm"
+                >
+                  <span className="text-muted-foreground">{stat.name}</span>
+                  <span
+                    className={cn(
+                      "font-medium",
+                      isPositive ? "text-emerald-400" : "text-red-400"
+                    )}
+                  >
+                    {isPositive ? "+" : ""}
+                    {stat.value}
+                    {stat.unit || "%"}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
-function StatsCard({ rows }: { rows: Array<{ name: string; value: number }> }) {
-  return (
-    <motion.div className="p-4 rounded-xl bg-card border border-border" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5 }}>
-      <div className="flex items-center justify-center gap-2 mb-4"><Target className="h-4 w-4 text-primary" /><h3 className="font-bold text-foreground">STATS</h3></div>
-      <div className="space-y-2">
-        {rows.map((stat, index) => (
-          <motion.div key={stat.name} className="flex items-center justify-between text-sm" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3, delay: index * 0.03 }}>
-            <span className="text-muted-foreground">{stat.name}</span>
-            <div className="flex items-center gap-2"><span className="font-medium text-foreground">{stat.value.toLocaleString()}</span><span className="text-xs text-muted-foreground">-</span></div>
-          </motion.div>
-        ))}
-      </div>
-    </motion.div>
-  );
-}
-
-// ─── Historical Stats ──────────────────────────────────────────────────────
-
-type IntervalType = "Hour" | "Day" | "Week" | "Month";
+// ─── Lifetime Data Section ──────────────────────────────────────────────────
 
 function getIntervalTotals(payload: any, interval: IntervalType) {
   return (
@@ -802,7 +488,7 @@ function getIntervalTotals(payload: any, interval: IntervalType) {
   );
 }
 
-function HistoricalStatsSection({ payload }: { payload: any }) {
+function LifetimeDataSection({ payload }: { payload: any }) {
   const [activeInterval, setActiveInterval] = useState<IntervalType>("Day");
 
   const intervals: IntervalType[] = ["Hour", "Day", "Week", "Month"];
@@ -816,7 +502,7 @@ function HistoricalStatsSection({ payload }: { payload: any }) {
     >
       <div className="flex items-center gap-3">
         <Database className="h-5 w-5 text-primary" />
-        <h2 className="text-lg font-bold text-foreground">Historical Stats</h2>
+        <h2 className="text-lg font-bold text-foreground">Lifetime Data</h2>
         <div className="flex gap-1 ml-auto">
           {intervals.map((interval) => (
             <button
@@ -834,24 +520,39 @@ function HistoricalStatsSection({ payload }: { payload: any }) {
           ))}
         </div>
       </div>
-      <HistoricalStatsPanel interval={activeInterval} payload={payload} />
+      <LifetimeDataPanel interval={activeInterval} payload={payload} />
     </motion.div>
   );
 }
 
-function HistoricalStatsPanel({ interval, payload }: { interval: IntervalType; payload: any }) {
+function LifetimeDataPanel({
+  interval,
+  payload,
+}: {
+  interval: IntervalType;
+  payload: any;
+}) {
   const totals = getIntervalTotals(payload, interval);
   const farmedHoney = Number(totals?.FarmedHoney || 0);
   const pollen = totals?.Pollen || {};
   const pollenTotal = Number(pollen?.All || 0);
-  const blooms = Number(totals?.Blooms?.Defeated?.Any || totals?.Blooms || 0);
+  const blooms = Number(
+    totals?.Blooms?.Defeated?.Any || totals?.Blooms || 0
+  );
   const kills = totals?.Kills || {};
-  const totalKills = Object.values(kills).reduce((sum: number, v) => sum + Number(v || 0), 0);
+  const totalKills = Object.values(kills).reduce(
+    (sum: number, v) => sum + Number(v || 0),
+    0
+  );
   const goo = Number(totals?.Goo?.All || totals?.Goo || 0);
 
   const zonePollenEntries = Object.entries(pollen?.Zones || {})
     .map(([name, value]) => ({
-      name: name.replace(" Field", "").replace(" Forest", "").replace(" Patch", "").replace(" Zone", ""),
+      name: name
+        .replace(" Field", "")
+        .replace(" Forest", "")
+        .replace(" Patch", "")
+        .replace(" Zone", ""),
       pollen: Number(value),
     }))
     .filter((e) => e.pollen > 0)
@@ -875,8 +576,12 @@ function HistoricalStatsPanel({ interval, payload }: { interval: IntervalType; p
     return (
       <div className="p-8 rounded-xl bg-card border border-border text-center">
         <Database className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
-        <p className="text-muted-foreground text-sm">No {interval.toLowerCase()} data available</p>
-        <p className="text-muted-foreground/60 text-xs mt-1">Data is captured by the tracker script each interval</p>
+        <p className="text-muted-foreground text-sm">
+          No {interval.toLowerCase()} data available
+        </p>
+        <p className="text-muted-foreground/60 text-xs mt-1">
+          Data is captured by the tracker script each interval
+        </p>
       </div>
     );
   }
@@ -885,11 +590,31 @@ function HistoricalStatsPanel({ interval, payload }: { interval: IntervalType; p
     <div className="space-y-4">
       {/* Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-        <HistStatCard label="Honey Farmed" value={formatNumber(farmedHoney)} color="#f59e0b" />
-        <HistStatCard label="Total Pollen" value={formatNumber(pollenTotal)} color="#3b82f6" />
-        <HistStatCard label="Blooms" value={blooms.toLocaleString()} color="#a855f7" />
-        <HistStatCard label="Total Kills" value={totalKills.toLocaleString()} color="#ef4444" />
-        <HistStatCard label="Total Goo" value={formatNumber(goo)} color="#22c55e" />
+        <HistStatCard
+          label="Honey Farmed"
+          value={formatNumber(farmedHoney)}
+          color="#f59e0b"
+        />
+        <HistStatCard
+          label="Total Pollen"
+          value={formatNumber(pollenTotal)}
+          color="#3b82f6"
+        />
+        <HistStatCard
+          label="Blooms"
+          value={blooms.toLocaleString()}
+          color="#a855f7"
+        />
+        <HistStatCard
+          label="Total Kills"
+          value={totalKills.toLocaleString()}
+          color="#ef4444"
+        />
+        <HistStatCard
+          label="Total Goo"
+          value={formatNumber(goo)}
+          color="#22c55e"
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -898,15 +623,36 @@ function HistoricalStatsPanel({ interval, payload }: { interval: IntervalType; p
           <div className="p-4 rounded-xl bg-card border border-border">
             <div className="flex items-center gap-2 mb-4">
               <Sparkles className="h-4 w-4 text-primary" />
-              <h3 className="font-bold text-foreground text-sm">POLLEN BY ZONE</h3>
+              <h3 className="font-bold text-foreground text-sm">
+                POLLEN BY ZONE
+              </h3>
             </div>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={zonePollenEntries} layout="vertical" margin={{ left: 8, right: 16 }}>
-                  <XAxis type="number" stroke="#666" fontSize={9} tickFormatter={(v) => formatNumber(v)} />
-                  <YAxis type="category" dataKey="name" stroke="#666" fontSize={9} width={80} />
+                <BarChart
+                  data={zonePollenEntries}
+                  layout="vertical"
+                  margin={{ left: 8, right: 16 }}
+                >
+                  <XAxis
+                    type="number"
+                    stroke="#666"
+                    fontSize={9}
+                    tickFormatter={(v) => formatNumber(v)}
+                  />
+                  <YAxis
+                    type="category"
+                    dataKey="name"
+                    stroke="#666"
+                    fontSize={9}
+                    width={80}
+                  />
                   <Tooltip
-                    contentStyle={{ backgroundColor: "#1a1a1a", border: "1px solid #333", fontSize: 11 }}
+                    contentStyle={{
+                      backgroundColor: "#1a1a1a",
+                      border: "1px solid #333",
+                      fontSize: 11,
+                    }}
                     formatter={(v: number) => [formatNumber(v), "Pollen"]}
                   />
                   <Bar dataKey="pollen" fill="#3b82f6" radius={[0, 4, 4, 0]} />
@@ -922,16 +668,26 @@ function HistoricalStatsPanel({ interval, payload }: { interval: IntervalType; p
             <div className="p-4 rounded-xl bg-card border border-border">
               <div className="flex items-center gap-2 mb-3">
                 <Skull className="h-4 w-4 text-primary" />
-                <h3 className="font-bold text-foreground text-sm">KILL BREAKDOWN</h3>
+                <h3 className="font-bold text-foreground text-sm">
+                  KILL BREAKDOWN
+                </h3>
               </div>
               <div className="space-y-2">
                 {killEntries.map((entry) => (
                   <div key={entry.name} className="flex items-center gap-3">
-                    <span className="text-xs text-muted-foreground w-28 truncate shrink-0">{entry.name}</span>
+                    <span className="text-xs text-muted-foreground w-28 truncate shrink-0">
+                      {entry.name}
+                    </span>
                     <div className="flex-1 h-4 rounded bg-muted overflow-hidden">
                       <div
                         className="h-full rounded bg-red-500/70"
-                        style={{ width: `${totalKills > 0 ? (entry.kills / totalKills) * 100 : 0}%` }}
+                        style={{
+                          width: `${
+                            totalKills > 0
+                              ? (entry.kills / totalKills) * 100
+                              : 0
+                          }%`,
+                        }}
                       />
                     </div>
                     <span className="text-xs font-medium text-foreground w-12 text-right shrink-0">
@@ -948,7 +704,9 @@ function HistoricalStatsPanel({ interval, payload }: { interval: IntervalType; p
             <div className="p-4 rounded-xl bg-card border border-border">
               <div className="flex items-center gap-2 mb-3">
                 <Flower2 className="h-4 w-4 text-primary" />
-                <h3 className="font-bold text-foreground text-sm">POLLEN COLORS</h3>
+                <h3 className="font-bold text-foreground text-sm">
+                  POLLEN COLORS
+                </h3>
               </div>
               <div className="space-y-2">
                 {[
@@ -957,12 +715,18 @@ function HistoricalStatsPanel({ interval, payload }: { interval: IntervalType; p
                   { label: "Red", value: redP, color: "#ef4444" },
                 ].map((entry) => (
                   <div key={entry.label} className="flex items-center gap-3">
-                    <span className="text-xs text-muted-foreground w-10 shrink-0">{entry.label}</span>
+                    <span className="text-xs text-muted-foreground w-10 shrink-0">
+                      {entry.label}
+                    </span>
                     <div className="flex-1 h-4 rounded bg-muted overflow-hidden">
                       <div
                         className="h-full rounded"
                         style={{
-                          width: `${pollenColorTotal > 0 ? (entry.value / pollenColorTotal) * 100 : 0}%`,
+                          width: `${
+                            pollenColorTotal > 0
+                              ? (entry.value / pollenColorTotal) * 100
+                              : 0
+                          }%`,
                           backgroundColor: entry.color,
                         }}
                       />
@@ -981,7 +745,15 @@ function HistoricalStatsPanel({ interval, payload }: { interval: IntervalType; p
   );
 }
 
-function HistStatCard({ label, value, color }: { label: string; value: string; color: string }) {
+function HistStatCard({
+  label,
+  value,
+  color,
+}: {
+  label: string;
+  value: string;
+  color: string;
+}) {
   return (
     <div className="p-3 rounded-xl bg-card border border-border">
       <p className="text-[10px] text-muted-foreground mb-1">{label}</p>
@@ -991,6 +763,8 @@ function HistStatCard({ label, value, color }: { label: string; value: string; c
     </div>
   );
 }
+
+// ─── Account Dialog ─────────────────────────────────────────────────────────
 
 function AccountDialog({
   open,
@@ -1010,14 +784,21 @@ function AccountDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
-        <Button variant={triggerLabel === "Select Account" ? "default" : "outline"} className="gap-2">
+        <Button
+          variant={triggerLabel === "Select Account" ? "default" : "outline"}
+          className="gap-2"
+        >
           <Users className="h-4 w-4" />
           {triggerLabel}
-          {triggerLabel !== "Select Account" ? <ChevronDown className="h-4 w-4" /> : null}
+          {triggerLabel !== "Select Account" ? (
+            <ChevronDown className="h-4 w-4" />
+          ) : null}
         </Button>
       </DialogTrigger>
       <DialogContent>
-        <DialogHeader><DialogTitle>Select Account</DialogTitle></DialogHeader>
+        <DialogHeader>
+          <DialogTitle>Select Account</DialogTitle>
+        </DialogHeader>
         <div className="space-y-2 max-h-80 overflow-y-auto">
           {accounts.map((account) => (
             <button
@@ -1026,13 +807,25 @@ function AccountDialog({
                 onSelect(account.id);
                 onOpenChange(false);
               }}
-              className={cn("w-full flex items-center justify-between p-3 rounded-lg border transition-all", selectedAccountId === account.id ? "bg-primary/10 border-primary" : "bg-card border-border hover:bg-muted")}
+              className={cn(
+                "w-full flex items-center justify-between p-3 rounded-lg border transition-all",
+                selectedAccountId === account.id
+                  ? "bg-primary/10 border-primary"
+                  : "bg-card border-border hover:bg-muted"
+              )}
             >
               <div className="flex items-center gap-3">
-                <div className={cn("h-3 w-3 rounded-full", account.isOnline ? "bg-emerald-500" : "bg-muted-foreground")} />
+                <div
+                  className={cn(
+                    "h-3 w-3 rounded-full",
+                    account.isOnline ? "bg-emerald-500" : "bg-muted-foreground"
+                  )}
+                />
                 <span className="font-medium">{account.name}</span>
               </div>
-              {selectedAccountId === account.id ? <Check className="h-5 w-5 text-primary" /> : null}
+              {selectedAccountId === account.id ? (
+                <Check className="h-5 w-5 text-primary" />
+              ) : null}
             </button>
           ))}
         </div>
